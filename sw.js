@@ -1,5 +1,5 @@
-// 超級大支旅遊 離線快取（版本 202612091112，node 產生GitHub版.js 自動更新）
-const V = 'dazhi-202612091112';
+// 超級大支旅遊 離線快取（版本 202612091114，node 產生GitHub版.js 自動更新）
+const V = 'dazhi-202612091114';
 const SHELL = ['./', 'index.html', 'logo.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // 地圖程式、字型、店家照片：用過就留著
-  if (/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|drive\.google\.com|googleusercontent\.com/.test(url.hostname)) {
+  if (/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|drive\.google\.com|googleusercontent\.com|unpkg\.com|openfreemap\.org/.test(url.hostname)) {
     e.respondWith(caches.open('dazhi-ext').then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }))));
   }
 });
