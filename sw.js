@@ -1,5 +1,5 @@
-// 超級大支旅遊 離線快取（版本 202612091010，node 產生GitHub版.js 自動更新）
-const V = 'dazhi-202612091010';
+// 超級大支旅遊 離線快取（版本 202612091013，node 產生GitHub版.js 自動更新）
+const V = 'dazhi-202612091013';
 const SHELL = ['./', 'index.html', 'logo.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   }
   // 自己的網頁：先抓新的，沒網路才用快取
   if (url.origin === location.origin) {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); return r; }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); return r; }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
     return;
   }
   // 地圖程式、字型、店家照片：用過就留著
