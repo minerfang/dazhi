@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091002">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091010">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -238,9 +238,17 @@ body.has-tabs .app { height: calc(100% - var(--tabh)); }
 .billin input { min-width: 0; width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 12px; font: 700 1.1rem var(--f-vi); font-variant-numeric: tabular-nums; }
 .billin span { color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .billin button { height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+.billname { width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 12px; font: 500 .95rem var(--f-body); }
+.billhist { display: grid; gap: 6px; }
+.billhist .h { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 8px; align-items: center; }
+.billhist .o { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 12px; display: grid; gap: 2px; min-width: 0; }
+.billhist .o b { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.billhist .o small { color: var(--muted); font-size: .78rem; }
+.billhist .o.cur { border-color: var(--brand); }
+.billhist .x { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
 .billlist { display: grid; }
-.billlist div { display: grid; grid-template-columns: auto minmax(0, 1fr) 34px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.billlist span { color: var(--muted); font-size: .85rem; }
+.billlist div { display: grid; grid-template-columns: minmax(0, 1fr) auto 34px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.billlist span { color: var(--ink); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .billlist b { text-align: right; font: 700 1rem var(--f-vi); font-variant-numeric: tabular-nums; }
 .billlist button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
 .ppl { display: flex; align-items: center; gap: 10px; }
@@ -1062,11 +1070,15 @@ if (APP) {
       <p class="tip">空白＝用<b>${intlName}</b>${intlWhen}；填了就用你自己的（例如換錢店的牌價），只存在這支手機。</p>
       <button type="button" class="ghost" id="rClear">全部改回${intlName}</button></div>
     <div class="box bill"><p class="rhead">🧾 加總分帳　<small>一筆一筆加，最後除以人數</small></p>
+      <input id="billTitle" class="billname" type="text" maxlength="30" autocomplete="off" placeholder="這張帳叫什麼（例如：海底撈）" aria-label="這張帳的名字">
+      <input id="billName" class="billname" type="text" maxlength="30" autocomplete="off" placeholder="這筆是什麼（例如：啤酒，可不填）" aria-label="這筆的項目">
       <div class="billin"><input id="billAmt" type="text" inputmode="decimal" autocomplete="off" aria-label="這筆金額"><span id="billUnit"></span><button type="button" id="billAdd">＋ 加入</button></div>
       <div class="billlist" id="billList"></div>
       <div class="ppl"><span>幾個人分</span><button type="button" data-ppl="-1" aria-label="少一人">−</button><b id="ppl"></b><button type="button" data-ppl="1" aria-label="多一人">＋</button></div>
       <div class="res" id="billSum"></div>
-      <button type="button" class="ghost" id="billClear">清空這張帳</button></div>
+      <button type="button" class="ghost" id="billClear">🆕 開新的一張（這張會留在下面紀錄）</button>
+      <p class="rhead">📂 之前的紀錄　<small>點一下打開，可以接著加</small></p>
+      <div class="billhist" id="billHist"></div></div>
     <p class="tip">越南價格常寫 <b>50K</b>＝<b>5萬</b>＝50,000 越南盾。${esc(R.note || '')}</p></div>`;
   const amtEl = document.getElementById('amt');
   const unitOf = c => c === 'VND' ? '萬 越南盾' : CUR.find(x => x[0] === c)[1];
@@ -1079,19 +1091,42 @@ if (APP) {
   // 加總分帳：每筆存 { v 金額（越南盾以萬為單位）, c 幣別 }，合計用目前的匯率換算
   let BILL = (function () { try { return JSON.parse(store.get('bill') || '{}'); } catch (e) { return {}; } })();
   if (!Array.isArray(BILL.items)) BILL = { items: [], ppl: 2 };
+  if (typeof BILL.title !== 'string') BILL.title = '';
+  let HIST = (function () { try { const h = JSON.parse(store.get('billHist') || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } })();
   if (!(BILL.ppl >= 1)) BILL.ppl = 2;
   const billAmt = document.getElementById('billAmt');
   const curName = c => CUR.find(x => x[0] === c)[1];
   const itemVnd = it => it.c === 'VND' ? it.v * 10000 : it.v * rateOf(it.c);
   const itemText = it => it.c === 'VND' ? fmtWan(it.v * 10000) + ' 越南盾' : it.v.toLocaleString() + ' ' + curName(it.c);
   const twdText = vnd => (vnd / rateOf('TWD')).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' 台幣';
-  function saveBill() { store.set('bill', JSON.stringify(BILL)); }
+  const billTotal = b => b.items.reduce((a, it) => a + itemVnd(it), 0);
+  const pad2 = n => (n < 10 ? '0' : '') + n;
+  const dateText = id => { const d = new Date(id); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+  function saveBill() {
+    store.set('bill', JSON.stringify(BILL));
+    if (BILL.items.length) {
+      if (!BILL.id) BILL.id = Date.now();
+      const rec = { id: BILL.id, title: BILL.title, items: BILL.items, ppl: BILL.ppl };
+      const i = HIST.findIndex(h => h.id === BILL.id);
+      if (i >= 0) HIST[i] = rec; else HIST.unshift(rec);
+      HIST = HIST.slice(0, 40);
+      store.set('billHist', JSON.stringify(HIST));
+      store.set('bill', JSON.stringify(BILL));
+    }
+    renderHist();
+  }
+  function renderHist() {
+    const el = document.getElementById('billHist'); if (!el) return;
+    el.innerHTML = HIST.length ? HIST.map(h => `<div class="h"><button type="button" class="o ${h.id === BILL.id ? 'cur' : ''}" data-open="${h.id}"><b>${esc(h.title) || '沒取名的帳'}</b><small>${dateText(h.id)}　${h.items.length} 筆　合計 ${fmtWan(billTotal(h))} 越南盾　${h.ppl} 人</small></button><button type="button" class="x" data-hdel="${h.id}" aria-label="刪掉這份紀錄">×</button></div>`).join('') : '<p class="tip">還沒有紀錄；加了第一筆就會自動存在這裡。</p>';
+  }
   function renderBill() {
     document.getElementById('billUnit').textContent = unitOf(from);
     billAmt.placeholder = from === 'VND' ? '例如 25（＝25萬）' : '這筆多少';
     document.getElementById('ppl').textContent = BILL.ppl;
+    const bt = document.getElementById('billTitle'); if (document.activeElement !== bt) bt.value = BILL.title;
+    renderHist();
     document.getElementById('billList').innerHTML = BILL.items.length
-      ? BILL.items.map((it, i) => `<div><span>第 ${i + 1} 筆</span><b>${itemText(it)}</b><button type="button" data-del="${i}" aria-label="刪掉這筆">×</button></div>`).join('')
+      ? BILL.items.map((it, i) => `<div><span>${esc(it.n) || '第 ' + (i + 1) + ' 筆'}</span><b>${itemText(it)}</b><button type="button" data-del="${i}" aria-label="刪掉這筆">×</button></div>`).join('')
       : '<p class="tip">還沒有加任何一筆。</p>';
     const total = BILL.items.reduce((a, it) => a + itemVnd(it), 0), each = total / BILL.ppl;
     document.getElementById('billSum').innerHTML = total
@@ -1102,10 +1137,12 @@ if (APP) {
   function addBill() {
     const v = num(billAmt.value) || num(amtEl.value);
     if (!(v > 0)) { toast('先打這筆的金額'); billAmt.focus(); return; }
-    BILL.items.push({ v: v, c: from }); billAmt.value = ''; saveBill(); renderBill(); billAmt.focus();
+    const bn = document.getElementById('billName');
+    BILL.items.push({ v: v, c: from, n: bn.value.trim() }); billAmt.value = ''; bn.value = ''; saveBill(); renderBill(); bn.focus();
   }
   document.getElementById('billAdd').addEventListener('click', addBill);
   billAmt.addEventListener('keydown', e => { if (e.key === 'Enter') addBill(); });
+  document.getElementById('billTitle').addEventListener('input', e => { BILL.title = e.target.value.trim(); saveBill(); });
   function renderRate() {
     renderBill();
     document.getElementById('curs').innerHTML = CUR.map(c => `<button type="button" data-c="${c[0]}" aria-pressed="${c[0] === from}">${c[1]}</button>`).join('');
@@ -1128,7 +1165,10 @@ if (APP) {
     const d = e.target.closest('[data-del]'), p = e.target.closest('[data-ppl]');
     if (d) { BILL.items.splice(+d.dataset.del, 1); saveBill(); renderBill(); }
     if (p) { BILL.ppl = Math.max(1, BILL.ppl + +p.dataset.ppl); saveBill(); renderBill(); }
-    if (e.target.closest('#billClear')) { BILL.items = []; saveBill(); renderBill(); toast('已清空'); }
+    if (e.target.closest('#billClear')) { BILL = { items: [], ppl: BILL.ppl || 2, title: '' }; store.set('bill', JSON.stringify(BILL)); renderBill(); toast('已開新的一張，之前的在下面紀錄'); }
+    const ho = e.target.closest('[data-open]'), hd = e.target.closest('[data-hdel]');
+    if (ho) { const h = HIST.find(x => String(x.id) === ho.dataset.open); if (h) { BILL = { id: h.id, title: h.title || '', items: h.items.slice(), ppl: h.ppl }; store.set('bill', JSON.stringify(BILL)); renderBill(); toast('已打開，可以接著加'); } }
+    if (hd) { HIST = HIST.filter(x => String(x.id) !== hd.dataset.hdel); store.set('billHist', JSON.stringify(HIST)); if (String(BILL.id) === hd.dataset.hdel) { BILL.id = null; store.set('bill', JSON.stringify(BILL)); } renderHist(); }
     if (e.target.closest('#rClear')) { FX.forEach(x => { delete MINE[x[0]]; store.set('myRate_' + x[0], null); document.getElementById('r-' + x[0]).value = ''; }); renderRes(); renderBill(); toast('已改回' + intlName); }
   });
   rateEl.addEventListener('input', e => {

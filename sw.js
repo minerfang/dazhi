@@ -1,5 +1,5 @@
-// 超級大支旅遊 離線快取（版本 202612091002，node 產生GitHub版.js 自動更新）
-const V = 'dazhi-202612091002';
+// 超級大支旅遊 離線快取（版本 202612091010，node 產生GitHub版.js 自動更新）
+const V = 'dazhi-202612091010';
 const SHELL = ['./', 'index.html', 'logo.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
