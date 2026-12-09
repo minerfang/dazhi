@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091028">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091033">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -246,6 +246,24 @@ body.has-tabs .app { height: calc(100% - var(--tabh)); }
 .bl summary small { color: var(--muted); font-size: .8rem; }
 .bl[open] summary { border-bottom: 1px solid var(--line); }
 .blbody { padding: 12px; display: grid; gap: 10px; }
+.brow { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 10px; display: grid; gap: 8px; }
+.brow .r1 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.brow input { min-width: 0; width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 10px; font: 600 1rem var(--f-vi); }
+.brow .u { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.brow .r2 { display: flex; align-items: center; gap: 10px; }
+.brow .pp { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.brow .pp button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 1.2rem; }
+.brow .pp b { min-width: 1.5ch; text-align: center; font: 800 1.2rem var(--f-vi); }
+.brow .eh { flex: 1; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.brow .eh small { color: var(--muted); font-weight: 500; }
+.brow .x { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); }
+.btotal { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; padding: 4px 2px; }
+.btotal small { color: var(--muted); font-weight: 500; }
+.bpast summary { cursor: pointer; padding: 6px 2px; font-weight: 700; }
+.bpast .h { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 8px; align-items: center; margin-top: 6px; }
+.bpast .o { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 12px; display: grid; gap: 2px; min-width: 0; }
+.bpast .o.cur { border-color: var(--brand); }
+.bpast .o small { color: var(--muted); font-size: .78rem; }
 .bitem { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .bitem summary { list-style: none; padding: 9px 12px; display: grid; gap: 1px; cursor: pointer; }
 .bitem summary::-webkit-details-marker { display: none; }
@@ -1079,9 +1097,8 @@ if (APP) {
       ${FX.map(c => `<label class="rrow"><span>1 ${c[1]} ＝</span><input id="r-${c[0]}" data-r="${c[0]}" type="text" inputmode="decimal" autocomplete="off" placeholder="${INTL[c[0]]}" value="${MINE[c[0]] || ''}"><span>越南盾</span><em id="t-${c[0]}"></em></label>`).join('')}
       <p class="tip">空白＝用<b>${intlName}</b>${intlWhen}；填了就用你自己的（例如換錢店的牌價），只存在這支手機。</p>
       <button type="button" class="ghost" id="rClear">全部改回${intlName}</button></div>
-    <div class="box bill"><p class="rhead">🧾 加總分帳　<small>一筆帳一列，點開看總額和每人多少</small></p>
-      <div class="bills" id="bills"></div>
-      <button type="button" class="ghost" id="billNew">＋ 新增一筆帳</button></div>
+    <div class="box bill"><p class="rhead">🧾 加總分帳　<small>一項一列，填金額、選人數，每人多少自動算</small></p>
+      <div class="bills" id="bills"></div></div>
     <p class="tip">越南價格常寫 <b>50K</b>＝<b>5萬</b>＝50,000 越南盾。${esc(R.note || '')}</p></div>`;
   const amtEl = document.getElementById('amt');
   const unitOf = c => c === 'VND' ? '萬 越南盾' : CUR.find(x => x[0] === c)[1];
@@ -1091,73 +1108,53 @@ if (APP) {
     return (vnd / rateOf(c)).toLocaleString(undefined, { maximumFractionDigits: c === 'TWD' ? 0 : c === 'CNY' ? 1 : 2 });
   }
   const srcOf = c => MINE[c] ? '自填 1:' + MINE[c] : '國際 1:' + INTL[c];
-  // 加總分帳：一筆帳一列、每筆帳裡一項一列，都可以點開；每一項有自己的金額和人數（越南盾以萬為單位），存在手機
+  // 加總分帳：一張帳＝一串項目，每項有名稱、金額、人數，全部攤開；開新帳時舊的收進「之前的帳」，存在手機
   let SEQ = Date.now();
   const nid = () => ++SEQ;
-  const newItem = ppl => ({ id: nid(), v: 0, c: from, ppl: ppl >= 1 ? ppl : 2 });
-  let BILLS = (function () {
+  const newItem = ppl => ({ id: nid(), n: '', v: 0, c: from, ppl: ppl >= 1 ? ppl : 2 });
+  const blankBill = ppl => ({ id: nid(), title: '', items: [newItem(ppl)] });
+  let HIST = (function () {
     try {
       const b = JSON.parse(store.get('bills') || 'null');
-      if (Array.isArray(b) && b.length) {
-        b.forEach(x => { x.items = (x.items || []).map(it => { it.id = it.id || nid(); it.ppl = it.ppl >= 1 ? it.ppl : (x.ppl >= 1 ? x.ppl : 2); return it; }); });
-        return b;
-      }
+      if (Array.isArray(b)) return b.filter(x => x && Array.isArray(x.items)).map(x => { x.items = x.items.map(it => { it.id = it.id || nid(); it.ppl = it.ppl >= 1 ? it.ppl : (x.ppl >= 1 ? x.ppl : 2); it.n = it.n || ''; return it; }); if (!x.items.length) x.items.push(newItem(2)); return x; });
     } catch (e) {}
-    try { const o = JSON.parse(store.get('bill') || '{}'); if (Array.isArray(o.items) && o.items.length) return [{ id: nid(), title: '', items: o.items.map(it => ({ id: nid(), v: it.v, c: it.c, ppl: o.ppl >= 1 ? o.ppl : 2 })) }]; } catch (e) {}
-    return [{ id: nid(), title: '', items: [newItem(2)] }];
+    try { const o = JSON.parse(store.get('bill') || '{}'); if (Array.isArray(o.items) && o.items.length) return [{ id: nid(), title: '', items: o.items.map(it => ({ id: nid(), n: '', v: it.v, c: it.c, ppl: o.ppl >= 1 ? o.ppl : 2 })) }]; } catch (e) {}
+    return [];
   })();
-  const BOPEN = new Set([BILLS[0].id]), IOPEN = new Set();
+  let BILL = HIST.length ? HIST[HIST.length - 1] : blankBill(2);
+  let PASTOPEN = false;
   const curName = c => CUR.find(x => x[0] === c)[1];
   const itemVnd = it => (it.c === 'VND' ? it.v * 10000 : it.v * rateOf(it.c));
-  const amtText = it => (it.c === 'VND' ? fmtWan(it.v * 10000) + ' 越南盾' : it.v.toLocaleString() + ' ' + curName(it.c));
   const twdText = vnd => (vnd / rateOf('TWD')).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' 台幣';
-  const billName = (b, i) => b.title || ('第 ' + (i + 1) + ' 筆帳');
-  const itemSum = (it, j) => it.n || ('第 ' + (j + 1) + ' 項');
-  const itemLine = it => (it.v > 0 ? amtText(it) + '　÷ ' + it.ppl + ' 人　每人 ' + fmtWan(itemVnd(it) / it.ppl) : '還沒填金額　' + it.ppl + ' 人');
   const billTotal = b => b.items.reduce((a, it) => a + itemVnd(it), 0);
-  const billLine = b => (billTotal(b) ? '合計 ' + fmtWan(billTotal(b)) + ' 越南盾（' + b.items.length + ' 項）' : '還沒有金額（' + b.items.length + ' 項）');
-  function saveBill() { store.set('bills', JSON.stringify(BILLS)); }
-  function eachHtml(it) { return it.v > 0 ? fmtWan(itemVnd(it) / it.ppl) + ' <small>越南盾</small>　' + twdText(itemVnd(it) / it.ppl) : '—'; }
-  function totalHtml(b) { const t = billTotal(b); return t ? '合計 ' + fmtWan(t) + ' <small>越南盾</small>　' + twdText(t) : ''; }
-  // 輸入或按人數時只改文字，不重畫，打到一半的字才不會不見
-  function refreshBill(d, b) {
-    d.querySelector(':scope > summary small').textContent = billLine(b);
-    d.querySelector('.btotal').innerHTML = totalHtml(b);
-    b.items.forEach(it => {
-      const x = d.querySelector('.bitem[data-iid="' + it.id + '"]'); if (!x) return;
-      x.querySelector('summary small').textContent = itemLine(it);
-      x.querySelector('.pn').textContent = it.ppl;
-      x.querySelector('.itres').innerHTML = '每人 ' + eachHtml(it);
-    });
+  const hasData = b => !!(b.title || b.items.some(it => it.v > 0 || it.n));
+  const pad2 = n => (n < 10 ? '0' : '') + n;
+  const dateText = id => { const d = new Date(id); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+  function saveBill() {
+    if (hasData(BILL) && HIST.indexOf(BILL) < 0) HIST.push(BILL);
+    HIST = HIST.slice(-40);
+    store.set('bills', JSON.stringify(HIST));
+  }
+  const eachHtml = it => (it.v > 0 ? fmtWan(itemVnd(it) / it.ppl) + ' <small>越南盾　' + twdText(itemVnd(it) / it.ppl) + '</small>' : '<small>填金額就會算</small>');
+  const totalHtml = b => { const t = billTotal(b); return t ? '合計 ' + fmtWan(t) + ' <small>越南盾　' + twdText(t) + '</small>' : ''; };
+  function rowHtml(it) {
+    return `<div class="brow" data-iid="${it.id}">
+      <div class="r1"><input data-f="iname" type="text" maxlength="30" autocomplete="off" placeholder="項目（例如：啤酒）" value="${esc(it.n)}" aria-label="項目"><input data-f="iamt" type="text" inputmode="decimal" autocomplete="off" placeholder="${it.c === 'VND' ? '金額（25＝25萬）' : '金額'}" value="${it.v > 0 ? it.v : ''}" aria-label="金額"><span class="u">${it.c === 'VND' ? '萬' : curName(it.c)}</span></div>
+      <div class="r2"><div class="pp"><button type="button" data-ippl="-1" aria-label="少一人">−</button><b class="pn">${it.ppl}</b>人<button type="button" data-ippl="1" aria-label="多一人">＋</button></div><span class="eh">${eachHtml(it)}</span><button type="button" class="x" data-idel aria-label="刪掉這項">×</button></div>
+    </div>`;
   }
   function renderBill() {
-    document.getElementById('bills').innerHTML = BILLS.map((b, i) => `<details class="bl" data-id="${b.id}" ${BOPEN.has(b.id) ? 'open' : ''}><summary><b>${esc(billName(b, i))}</b><small>${billLine(b)}</small></summary>
-      <div class="blbody">
-        <input class="billname" data-f="title" type="text" maxlength="30" autocomplete="off" placeholder="這筆帳叫什麼（例如：海底撈，可不填）" value="${esc(b.title)}">
-        ${b.items.map((it, j) => `<details class="bitem" data-iid="${it.id}" ${IOPEN.has(it.id) ? 'open' : ''}><summary><b>${esc(itemSum(it, j))}</b><small>${itemLine(it)}</small></summary>
-          <div class="itbody">
-            <input class="billname" data-f="iname" type="text" maxlength="30" autocomplete="off" placeholder="項目（例如：啤酒）" value="${esc(it.n || '')}" aria-label="這項的名稱">
-            <div class="billin"><input data-f="iamt" type="text" inputmode="decimal" autocomplete="off" placeholder="${it.c === 'VND' ? '金額，例如 25（＝25萬）' : '金額'}" value="${it.v > 0 ? it.v : ''}" aria-label="這項的金額"><span>${unitOf(it.c)}</span></div>
-            <div class="ppl"><span>幾個人分</span><button type="button" data-ippl="-1" aria-label="少一人">−</button><b class="pn">${it.ppl}</b><button type="button" data-ippl="1" aria-label="多一人">＋</button></div>
-            <div class="itres">每人 ${eachHtml(it)}</div>
-            <button type="button" class="ghost" data-idel>刪掉這一項</button>
-          </div></details>`).join('')}
-        <button type="button" class="ghost" data-inew>＋ 新增一項</button>
-        <div class="btotal itres">${totalHtml(b)}</div>
-        <button type="button" class="ghost" data-bdel>刪掉這筆帳</button>
-      </div></details>`).join('');
+    const past = HIST.slice().reverse();
+    document.getElementById('bills').innerHTML = `<input class="billname" data-f="title" type="text" maxlength="30" autocomplete="off" placeholder="這張帳叫什麼（例如：海底撈，可不填）" value="${esc(BILL.title)}">
+      ${BILL.items.map(rowHtml).join('')}
+      <button type="button" class="ghost" data-inew>＋ 加一項</button>
+      <div class="btotal">${totalHtml(BILL)}</div>
+      <button type="button" class="ghost" id="billNew">🆕 開新的一張（這張會留在下面）</button>
+      <details class="bpast" ${PASTOPEN ? 'open' : ''}><summary>📂 之前的帳（${past.length}）</summary>${past.length ? past.map(h => `<div class="h"><button type="button" class="o ${h === BILL ? 'cur' : ''}" data-open="${h.id}"><b>${esc(h.title) || '沒取名的帳'}</b><small>${dateText(h.id)}　${h.items.length} 項　合計 ${billTotal(h) ? fmtWan(billTotal(h)) + ' 越南盾' : '—'}</small></button><button type="button" class="x" data-hdel="${h.id}" aria-label="刪掉這張帳">×</button></div>`).join('') : '<p class="tip">還沒有存過的帳。</p>'}</details>`;
   }
-  function ctxOf(el) {
-    const d = el.closest('.bl'); if (!d) return null;
-    const b = BILLS.find(x => String(x.id) === d.dataset.id); if (!b) return null;
-    const xd = el.closest('.bitem'), it = xd ? b.items.find(y => String(y.id) === xd.dataset.iid) : null;
-    return { b: b, d: d, it: it, xd: xd };
-  }
-  rateEl.addEventListener('toggle', e => {
-    const d = e.target; if (!d.classList) return;
-    if (d.classList.contains('bl')) { const id = +d.dataset.id; if (d.open) BOPEN.add(id); else BOPEN.delete(id); }
-    if (d.classList.contains('bitem')) { const id = +d.dataset.iid; if (d.open) IOPEN.add(id); else IOPEN.delete(id); }
-  }, true);
+  function rowOf(el) { const r = el.closest('.brow'); if (!r) return null; const it = BILL.items.find(x => String(x.id) === r.dataset.iid); return it ? { r: r, it: it } : null; }
+  function refreshRow(o) { o.r.querySelector('.eh').innerHTML = eachHtml(o.it); o.r.querySelector('.pn').textContent = o.it.ppl; document.querySelector('#bills .btotal').innerHTML = totalHtml(BILL); }
+  rateEl.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('bpast')) PASTOPEN = e.target.open; }, true);
   function renderRate() {
     renderBill();
     document.getElementById('curs').innerHTML = CUR.map(c => `<button type="button" data-c="${c[0]}" aria-pressed="${c[0] === from}">${c[1]}</button>`).join('');
@@ -1177,19 +1174,21 @@ if (APP) {
     const c = e.target.closest('[data-c]'), q = e.target.closest('[data-q]');
     if (c) { from = c.dataset.c; store.set('rateFrom', from); amtEl.value = ''; renderRate(); amtEl.focus(); }
     if (q) { amtEl.value = q.dataset.q; renderRes(); }
-    const bo = ctxOf(e.target);
-    const ip = e.target.closest('[data-ippl]'), idl = e.target.closest('[data-idel]'), inw = e.target.closest('[data-inew]'), bd = e.target.closest('[data-bdel]');
-    if (bo && bo.it && ip) { bo.it.ppl = Math.max(1, bo.it.ppl + +ip.dataset.ippl); saveBill(); refreshBill(bo.d, bo.b); }
-    if (bo && bo.it && idl) { bo.b.items = bo.b.items.filter(x => x !== bo.it); saveBill(); renderBill(); }
-    if (bo && inw) { const last = bo.b.items[bo.b.items.length - 1], n = newItem(last ? last.ppl : 2); bo.b.items.push(n); BOPEN.add(bo.b.id); IOPEN.add(n.id); saveBill(); renderBill(); const a = document.querySelector('.bitem[data-iid="' + n.id + '"] [data-f="iamt"]'); if (a) a.focus(); }
-    if (bo && bd) { if (!confirm('刪掉這筆帳？')) return; BILLS = BILLS.filter(x => x !== bo.b); if (!BILLS.length) BILLS.push({ id: nid(), title: '', items: [newItem(2)] }); saveBill(); renderBill(); }
-    if (e.target.closest('#billNew')) { const last = BILLS[BILLS.length - 1], lp = last && last.items.length ? last.items[last.items.length - 1].ppl : 2, it = newItem(lp), n = { id: nid(), title: '', items: [it] }; BILLS.push(n); BOPEN.add(n.id); IOPEN.add(it.id); saveBill(); renderBill(); const t = document.querySelector('.bl[data-id="' + n.id + '"] [data-f="title"]'); if (t) t.focus(); }
+    const ro = rowOf(e.target);
+    const ip = e.target.closest('[data-ippl]'), idl = e.target.closest('[data-idel]'), inw = e.target.closest('[data-inew]');
+    if (ro && ip) { ro.it.ppl = Math.max(1, ro.it.ppl + +ip.dataset.ippl); saveBill(); refreshRow(ro); }
+    if (ro && idl) { BILL.items = BILL.items.filter(x => x !== ro.it); if (!BILL.items.length) BILL.items.push(newItem(ro.it.ppl)); saveBill(); renderBill(); }
+    if (inw && e.target.closest('#bills')) { const last = BILL.items[BILL.items.length - 1], n = newItem(last ? last.ppl : 2); BILL.items.push(n); saveBill(); renderBill(); const a = document.querySelector('.brow[data-iid="' + n.id + '"] [data-f="iname"]'); if (a) a.focus(); }
+    if (e.target.closest('#billNew')) { const lp = BILL.items.length ? BILL.items[BILL.items.length - 1].ppl : 2; saveBill(); BILL = blankBill(lp); renderBill(); const a = document.querySelector('.brow [data-f="iname"]'); if (a) a.focus(); }
+    const ho = e.target.closest('[data-open]'), hd = e.target.closest('[data-hdel]');
+    if (ho) { const h = HIST.find(x => String(x.id) === ho.dataset.open); if (h) { saveBill(); BILL = h; renderBill(); toast('已打開，可以接著改'); window.scrollTo(0, 0); } }
+    if (hd) { if (!confirm('刪掉這張帳？')) return; const h = HIST.find(x => String(x.id) === hd.dataset.hdel); HIST = HIST.filter(x => x !== h); if (h === BILL) BILL = blankBill(BILL.items.length ? BILL.items[0].ppl : 2); saveBill(); renderBill(); }
     if (e.target.closest('#rClear')) { FX.forEach(x => { delete MINE[x[0]]; store.set('myRate_' + x[0], null); document.getElementById('r-' + x[0]).value = ''; }); renderRes(); renderBill(); toast('已改回' + intlName); }
   });
   rateEl.addEventListener('input', e => {
-    if (e.target.matches('[data-f="title"]')) { const o = ctxOf(e.target); if (o) { o.b.title = e.target.value.trim(); saveBill(); o.d.querySelector(':scope > summary b').textContent = billName(o.b, BILLS.indexOf(o.b)); } return; }
-    if (e.target.matches('[data-f="iname"]')) { const o = ctxOf(e.target); if (o && o.it) { o.it.n = e.target.value.trim(); saveBill(); o.xd.querySelector('summary b').textContent = itemSum(o.it, o.b.items.indexOf(o.it)); } return; }
-    if (e.target.matches('[data-f="iamt"]')) { const o = ctxOf(e.target); if (o && o.it) { o.it.v = num(e.target.value) || 0; saveBill(); refreshBill(o.d, o.b); } return; }
+    if (e.target.matches('[data-f="title"]')) { BILL.title = e.target.value.trim(); saveBill(); return; }
+    if (e.target.matches('[data-f="iname"]')) { const o = rowOf(e.target); if (o) { o.it.n = e.target.value.trim(); saveBill(); } return; }
+    if (e.target.matches('[data-f="iamt"]')) { const o = rowOf(e.target); if (o) { o.it.v = num(e.target.value) || 0; saveBill(); refreshRow(o); } return; }
     const r = e.target.closest('[data-r]');
     if (r) { const v = num(r.value); if (v > 0) { MINE[r.dataset.r] = v; store.set('myRate_' + r.dataset.r, v); } else { delete MINE[r.dataset.r]; store.set('myRate_' + r.dataset.r, null); } }
     renderRes();
