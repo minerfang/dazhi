@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091023">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091028">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1112,7 +1112,7 @@ if (APP) {
   const amtText = it => (it.c === 'VND' ? fmtWan(it.v * 10000) + ' 越南盾' : it.v.toLocaleString() + ' ' + curName(it.c));
   const twdText = vnd => (vnd / rateOf('TWD')).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' 台幣';
   const billName = (b, i) => b.title || ('第 ' + (i + 1) + ' 筆帳');
-  const itemSum = (it, j) => '第 ' + (j + 1) + ' 項';
+  const itemSum = (it, j) => it.n || ('第 ' + (j + 1) + ' 項');
   const itemLine = it => (it.v > 0 ? amtText(it) + '　÷ ' + it.ppl + ' 人　每人 ' + fmtWan(itemVnd(it) / it.ppl) : '還沒填金額　' + it.ppl + ' 人');
   const billTotal = b => b.items.reduce((a, it) => a + itemVnd(it), 0);
   const billLine = b => (billTotal(b) ? '合計 ' + fmtWan(billTotal(b)) + ' 越南盾（' + b.items.length + ' 項）' : '還沒有金額（' + b.items.length + ' 項）');
@@ -1134,8 +1134,9 @@ if (APP) {
     document.getElementById('bills').innerHTML = BILLS.map((b, i) => `<details class="bl" data-id="${b.id}" ${BOPEN.has(b.id) ? 'open' : ''}><summary><b>${esc(billName(b, i))}</b><small>${billLine(b)}</small></summary>
       <div class="blbody">
         <input class="billname" data-f="title" type="text" maxlength="30" autocomplete="off" placeholder="這筆帳叫什麼（例如：海底撈，可不填）" value="${esc(b.title)}">
-        ${b.items.map((it, j) => `<details class="bitem" data-iid="${it.id}" ${IOPEN.has(it.id) ? 'open' : ''}><summary><b>${itemSum(it, j)}</b><small>${itemLine(it)}</small></summary>
+        ${b.items.map((it, j) => `<details class="bitem" data-iid="${it.id}" ${IOPEN.has(it.id) ? 'open' : ''}><summary><b>${esc(itemSum(it, j))}</b><small>${itemLine(it)}</small></summary>
           <div class="itbody">
+            <input class="billname" data-f="iname" type="text" maxlength="30" autocomplete="off" placeholder="項目（例如：啤酒）" value="${esc(it.n || '')}" aria-label="這項的名稱">
             <div class="billin"><input data-f="iamt" type="text" inputmode="decimal" autocomplete="off" placeholder="${it.c === 'VND' ? '金額，例如 25（＝25萬）' : '金額'}" value="${it.v > 0 ? it.v : ''}" aria-label="這項的金額"><span>${unitOf(it.c)}</span></div>
             <div class="ppl"><span>幾個人分</span><button type="button" data-ippl="-1" aria-label="少一人">−</button><b class="pn">${it.ppl}</b><button type="button" data-ippl="1" aria-label="多一人">＋</button></div>
             <div class="itres">每人 ${eachHtml(it)}</div>
@@ -1187,6 +1188,7 @@ if (APP) {
   });
   rateEl.addEventListener('input', e => {
     if (e.target.matches('[data-f="title"]')) { const o = ctxOf(e.target); if (o) { o.b.title = e.target.value.trim(); saveBill(); o.d.querySelector(':scope > summary b').textContent = billName(o.b, BILLS.indexOf(o.b)); } return; }
+    if (e.target.matches('[data-f="iname"]')) { const o = ctxOf(e.target); if (o && o.it) { o.it.n = e.target.value.trim(); saveBill(); o.xd.querySelector('summary b').textContent = itemSum(o.it, o.b.items.indexOf(o.it)); } return; }
     if (e.target.matches('[data-f="iamt"]')) { const o = ctxOf(e.target); if (o && o.it) { o.it.v = num(e.target.value) || 0; saveBill(); refreshBill(o.d, o.b); } return; }
     const r = e.target.closest('[data-r]');
     if (r) { const v = num(r.value); if (v > 0) { MINE[r.dataset.r] = v; store.set('myRate_' + r.dataset.r, v); } else { delete MINE[r.dataset.r]; store.set('myRate_' + r.dataset.r, null); } }
