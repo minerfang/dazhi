@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612090956">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612090958">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,6 +27,18 @@ html.m body .head { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
 body .view .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
 @supports (-webkit-touch-callout: none) { html, body { height: -webkit-fill-available; } }
 </style>
+<script>
+if (/[?&]dbg=1/.test(location.search)) window.addEventListener('load', function () {
+  var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0';
+  document.body.appendChild(pr); var cs = getComputedStyle(pr);
+  var d = document.createElement('pre');
+  d.style.cssText = 'position:fixed;left:8px;right:8px;top:200px;z-index:99999;background:#fff;color:#000;font:14px/1.4 monospace;padding:8px;white-space:pre-wrap;margin:0';
+  d.textContent = ['inner ' + innerWidth + 'x' + innerHeight, 'screen ' + screen.width + 'x' + screen.height, 'client ' + document.documentElement.clientHeight,
+    'safeTop ' + cs.paddingTop + ' safeBottom ' + cs.paddingBottom, 'standalone ' + navigator.standalone,
+    'mode ' + (matchMedia('(display-mode: standalone)').matches ? 'standalone' : 'browser'), 'vv ' + (window.visualViewport ? visualViewport.height + ' off ' + visualViewport.offsetTop : '-'), navigator.userAgent.slice(-60)].join(String.fromCharCode(10));
+  document.body.appendChild(d);
+});
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
