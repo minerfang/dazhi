@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091114">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091553">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -365,6 +365,9 @@ body.has-tabs .app { height: calc(100% - var(--tabh)); }
 @media (min-width: 520px) { .mini { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .wx { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .wx b { font-family: var(--f-vi); font-size: 1.05rem; }
+.socials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.socials a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none; font-size: .9rem; }
+.socials span { font-size: 1.5rem; }
 .wx button { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
 .actions .book { grid-column: 1 / -1; border: 1px solid var(--brand); color: var(--brand); background: transparent; }
 
@@ -1267,6 +1270,12 @@ if (APP) {
 
   // 找大支
   const C = APP.contact || {};
+  const H = 'https:' + String.fromCharCode(47, 47);
+  const SOCIALS = APP.social || [
+    { name: 'Facebook', icon: '📘', url: H + 'www.facebook.com/profile.php?id=437918099587402' },
+    { name: 'Instagram', icon: '📸', url: H + 'www.instagram.com/hulk13549417878/' },
+    { name: 'Threads', icon: '🧵', url: H + 'www.threads.com/@hulk13549417878' }
+  ];
   const ACT = APP.activities || {};
   const inTab = g => !/紓壓/.test(g.cat);
   const actHtml = list => list.map(g => `<p class="pcat">${esc(g.cat)}</p><div class="mini">${g.items.map(v => `<div><b>${esc(v.title)}</b></div>`).join('')}</div>`).join('');
@@ -1275,13 +1284,14 @@ if (APP) {
   const I = C.intro;
   const introHtml = I ? `<div class="box intro"><b class="it">${esc(I.title)}</b><p class="if">${esc(I.feeTitle)}</p>${(I.fees || []).map(v => `<div class="fee"><span>${esc(v.name)}</span><span><b>${esc(v.twd)}</b><small>${esc(v.vnd)}</small></span></div>`).join('')}<p class="in2">${esc(I.note)}</p><div class="vids">${(I.videos || []).map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}</a>`).join('')}</div></div>` : '';
   views.contact.innerHTML = `<div class="wrap">${vhead(C.title || '找大支', C.sub || '')}
-    <a class="goline" href="${esc(LINKS.add + encodeURIComponent(APP.line))}" target="_blank" rel="noopener">加 LINE 好友 ${esc(APP.line.replace(/^@s/, '@S'))}</a>
-    ${APP.wechat ? `<div class="box wx"><span>微信 WeChat　<b>${esc(APP.wechat)}</b></span><button type="button" id="wxCopy">複製</button></div>` : ''}
     ${introHtml}
     ${(C.links || []).map(v => `<a class="hlink" href="${esc(v.url)}" target="_blank" rel="noopener"><span>${esc(v.icon)}</span><span><b>${esc(v.title)}</b><small>${esc(v.desc || '')}</small></span><i>›</i></a>`).join('')}
     ${I && I.hotel ? `<p class="tip">${esc(I.hotel)}</p>` : ''}
     ${C.team ? `<details class="phg team"><summary><span>👥</span><b>${esc(C.team.title)}</b><small>${(C.team.items || []).length} 位</small></summary><div class="tms">${(C.team.items || []).map(v => `<div class="tm"><span>${esc(v.name)}<b>${esc(v.id)}</b></span><button type="button" data-copy="${esc(v.id)}">複製</button><a href="${esc(v.url)}" target="_blank" rel="noopener">加好友</a></div>`).join('')}</div></details>` : ''}
     ${pickList.length ? `<details class="phg pickbox"><summary><span>🎒</span><b>${esc(PICKS.title || '旅遊必備')}</b><small>${pickList.length} 項</small></summary><div class="tms">${pickList.map(p => `<a class="pick" href="${esc(p.url)}" target="_blank" rel="noopener sponsored"><span class="ic">${esc(p.icon || '•')}</span><span><b>${esc(p.title)}</b><small>${esc(p.desc || '')}</small></span><span class="tag">${esc(p.tag || '')} ›</span></a>`).join('')}${PICKS.fine ? `<p class="tip">${esc(PICKS.fine)}</p>` : ''}</div></details>` : ''}
+    <a class="goline" href="${esc(LINKS.add + encodeURIComponent(APP.line))}" target="_blank" rel="noopener">加 LINE 好友 ${esc(APP.line.replace(/^@s/, '@S'))}</a>
+    ${APP.wechat ? `<div class="box wx"><span>微信 WeChat　<b>${esc(APP.wechat)}</b></span><button type="button" id="wxCopy">複製</button></div>` : ''}
+    <div class="socials">${SOCIALS.map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener"><span>${v.icon}</span><b>${esc(v.name)}</b></a>`).join('')}</div>
   </div>`;
   views.contact.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, '已複製 LINE ID，到 LINE 加好友'); });
   const wx = document.getElementById('wxCopy');
