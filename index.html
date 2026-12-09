@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<title>超級大支旅遊｜胡志明美食地圖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://minerfang.github.io/dazhi/">
+<meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
+<meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612090945">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0d0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="超級大支">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* 版面：電腦＝左側店家列表＋右側地圖（店家卡片浮在地圖右上）；手機＝全螢幕地圖，卡片從下方滑出，列表切換顯示 */
+/* 配色：超級大支的黃黑（黑背心＋金字、冠軍腰帶），固定暗色，不跟系統深淺色切換 */
+:root {
+  --bg: #0d0d0c;
+  --card: #181816;
+  --ink: #f3f0e6;
+  --muted: #a39f92;
+  --line: #2c2b27;
+  --brand: #d4a845;
+  --brand-ink: #141311;
+  --accent: #d4a845;
+  --accent-ink: #141311;
+  --accent-soft: rgba(212, 168, 69, .12);
+  --land: #1b1b19;
+  --water: #1b2b33;
+  --park: #1f271d;
+  --road: #2f2e2a;
+  --road-case: #24231f;
+  --road-major: #5a4c14;
+  --road-major-case: #33300f;
+  --label: #b9b4a5;
+  --label-halo: #1b1b19;
+  --c1: #f0a830; --c2: #e8704c; --c3: #5fb87a; --c4: #5a9de6; --c5: #e65673; --c6: #ae8be8; --c7: #f48fb1; --c8: #7fb3c8; --c9: #9ccc65; --c10: #ffca63;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.55);
+  --f-display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-vi: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; overflow: hidden; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { height: 100%; display: grid; grid-template-columns: 400px minmax(0, 1fr); }
+.side { display: flex; flex-direction: column; min-height: 0; background: var(--card); border-right: 1px solid var(--line); z-index: 2; }
+.head { padding-block: 16px 14px; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: 18px; display: grid; gap: 12px; background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--brand); object-fit: cover; background: #fff; flex: none; }
+.brand div { min-width: 0; display: grid; }
+h1 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 1.6rem; line-height: 1.1; letter-spacing: .06em; color: var(--brand); }
+.brand small { font-weight: 500; font-size: .82rem; letter-spacing: .04em; color: var(--muted); }
+.search { position: relative; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+#q { width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 12px 0 38px; font: inherit; }
+#q::placeholder { color: var(--muted); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.nopic { display: grid; place-items: center; background: var(--line); font-size: 2rem; }
+.item .nopic { width: 68px; height: 68px; border-radius: 8px; }
+.card > .nopic { width: 100%; height: 130px; font-size: 3.4rem; }
+.credit { margin: 10px 0 0; font-size: .72rem; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: .86rem; white-space: nowrap; }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--cc, var(--ink)); }
+.chip b { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 700; }
+.chip[aria-pressed="true"] b { color: inherit; opacity: .7; }
+.chip[aria-pressed="true"] i { box-shadow: 0 0 0 1.5px var(--brand-ink); }
+/* 地區那一排：選中用金框，跟上面的分類分得出來 */
+#dists .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--brand); }
+
+.list { flex: 1; min-height: 0; overflow-y: auto; padding-block: 0 24px; }
+.count { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 18px 6px; background: var(--card); font-size: .8rem; color: var(--muted); }
+.count > span:first-child { margin-right: auto; }
+.count .chip { height: 30px; font-size: .8rem; }
+.count p { flex-basis: 100%; margin: 0; color: var(--brand); }
+.item { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 9px 18px; }
+.item:hover { background: var(--bg); }
+.item[aria-current="true"] { background: var(--accent-soft); }
+.item img { width: 68px; height: 68px; border-radius: 8px; object-fit: cover; background: var(--line); }
+.item .t { min-width: 0; display: grid; gap: 1px; }
+.item strong { font-size: 1rem; font-weight: 700; }
+.item.shut > img, .item.shut > .nopic { filter: grayscale(1); opacity: .4; }
+.item.shut strong, .item.shut .vi, .item.shut .m { opacity: .5; }
+.item .hr, .card .hr b { font-size: .8rem; color: #7fce97; }
+.item.shut .hr, .card .hr.no b { color: #b9b4a6; }
+.card .hr { margin: 0; font-size: .88rem; }
+.card .hr b { font-size: inherit; }
+.card .hr summary { cursor: pointer; }
+.card .hr ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card .hr .today { color: var(--ink); font-weight: 700; }
+.pin-wrap.shut .pin { filter: grayscale(1); opacity: .5; }
+.item .vi { font-family: var(--f-vi); font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .m { display: flex; gap: 8px; align-items: center; font-size: .78rem; color: var(--muted); }
+.dot { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--cc); color: #fff; font: 600 .7rem/1 var(--f-vi); font-variant-numeric: tabular-nums; }
+.star { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.star::before { content: "★ "; color: #e0a320; }
+.empty { padding: 28px 18px; color: var(--muted); }
+
+.mapwrap { position: relative; min-width: 0; min-height: 0; }
+#map { position: absolute; inset: 0; background: var(--land); }
+.leaflet-container { font-family: var(--f-body); background: var(--land); }
+.leaflet-control-attribution { font-size: 11px; background: color-mix(in srgb, var(--card) 80%, transparent) !important; color: var(--muted); }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-bar a { background: var(--card); color: var(--ink); border-bottom-color: var(--line); }
+.leaflet-bar a:hover { background: var(--bg); color: var(--ink); }
+.leaflet-bar { border: 1px solid var(--line) !important; box-shadow: var(--shadow) !important; }
+
+.pin { width: 28px; height: 28px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: var(--cc); border: 2px solid var(--card); box-shadow: 0 2px 6px rgba(0,0,0,.3); display: grid; place-items: center; transition: transform .15s; }
+.pin span { transform: rotate(45deg); color: #fff; font: 600 11px/1 var(--f-vi); font-variant-numeric: tabular-nums; }
+.pin.on { transform: rotate(-45deg) scale(1.35); border-color: var(--ink); }
+.pin-wrap { z-index: 1; }
+.zl { display: grid; justify-items: center; gap: 2px; width: max-content; transform: translate(-50%, -50%); font: 900 14px/1.1 var(--f-display); color: #fff; text-shadow: 0 0 4px #000, 0 0 4px #000, 0 0 2px #000; white-space: nowrap; cursor: pointer; }
+.zl b { min-width: 30px; padding: 3px 9px; border-radius: 999px; background: var(--zc); color: #141311; border: 2px solid #141311; text-align: center; font: 800 13px/1 var(--f-vi); text-shadow: none; }
+.zl.none { font-size: 13px; opacity: .85; cursor: default; }
+.lm { width: max-content; transform: translate(-50%, -50%); font: 700 12px/1 var(--f-body); color: #f2e6c4; background: rgba(28, 27, 23, .85); border: 1px solid #6b5a2e; border-radius: 999px; padding: 4px 9px; white-space: nowrap; pointer-events: none; }
+.zback { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--brand); background: var(--card); color: var(--brand); font-weight: 700; font-size: .9rem; box-shadow: var(--shadow); cursor: pointer; }
+.road-label { white-space: nowrap; font: 500 11px/1 var(--f-vi); color: var(--label); text-shadow: 0 0 3px var(--label-halo), 0 0 3px var(--label-halo), 0 0 2px var(--label-halo); pointer-events: none; }
+.road-label span { display: inline-block; transform-origin: center; translate: -50% -50%; }
+.dist-label { white-space: nowrap; font: 700 13px/1 var(--f-display); letter-spacing: .2em; color: var(--label); opacity: .75; text-shadow: 0 0 3px var(--label-halo), 0 0 3px var(--label-halo); pointer-events: none; translate: -50% -50%; }
+
+.card { position: absolute; top: 16px; right: 16px; width: 360px; max-height: calc(100% - 32px); overflow-y: auto; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); z-index: 500; }
+.card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--line); }
+.card .body { padding: 14px 18px 18px; display: grid; gap: 8px; }
+.card .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .8rem; color: var(--muted); }
+.card .cat { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--cc) 16%, transparent); color: var(--ink); font-weight: 500; }
+.card .cat i { width: 8px; height: 8px; border-radius: 50%; background: var(--cc); }
+.card .ttl { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.card .fav { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 1rem; }
+.card .fav span { font-size: .8rem; color: var(--muted); }
+.card .fav[aria-pressed="true"] { border-color: var(--brand); }
+.card .fav[aria-pressed="true"] span { color: var(--brand); }
+.favmark { font-size: .75em; }
+.card h2 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 1.5rem; line-height: 1.2; text-wrap: balance; }
+.card .vi { margin: -4px 0 0; font-family: var(--f-vi); font-size: .92rem; color: var(--muted); }
+.card .note { margin: 0; }
+.card .rate { margin: 0; font-size: .88rem; color: var(--muted); }
+.addr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-family: var(--f-vi); font-size: .85rem; }
+.addr button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 3px 9px; font-family: var(--f-body); font-size: .78rem; white-space: nowrap; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.actions a { display: flex; align-items: center; justify-content: center; gap: 7px; height: 46px; border-radius: 11px; text-decoration: none; font-weight: 700; font-size: .95rem; }
+.actions .go { background: var(--accent); color: var(--accent-ink); }
+.actions .go svg { width: 19px; height: 19px; }
+.actions .see { border: 1px solid var(--line); color: var(--ink); background: var(--card); }
+.close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.5); color: #fff; font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabh, 0px) + 24px); translate: -50% 0; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: .85rem; z-index: 900; }
+.toggle { display: none; }
+.brand > div { flex: 1; }
+.pick { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px 12px; border-radius: 11px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.pick:hover { border-color: var(--brand); }
+.pick .ic { font-size: 1.45rem; text-align: center; }
+.pick b { display: block; font-size: .95rem; }
+.pick small { display: block; font-size: .8rem; color: var(--muted); line-height: 1.35; }
+.pick .tag { font-size: .72rem; font-weight: 700; color: var(--brand); white-space: nowrap; }
+
+/* ── APP：底部分頁（美食／匯率／常用語／找大支） ── */
+body.has-tabs { --tabh: calc(62px + env(safe-area-inset-bottom, 0px)); }
+body.has-tabs .app { height: calc(100% - var(--tabh)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabh); padding-bottom: env(safe-area-inset-bottom, 0px); display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); z-index: 1200; }
+.tabbar button { border: 0; background: none; color: var(--muted); display: grid; place-items: center; align-content: center; gap: 2px; font-size: .74rem; font-weight: 500; }
+.tabbar button span { font-size: 1.35rem; line-height: 1; filter: grayscale(1); opacity: .75; }
+.tabbar button[aria-current="true"] { color: var(--brand); font-weight: 700; }
+.tabbar button[aria-current="true"] span { filter: none; opacity: 1; }
+.view { position: fixed; left: 0; right: 0; top: 0; bottom: var(--tabh, 0px); overflow-y: auto; background: var(--bg); z-index: 1100; }
+.view .wrap > * { min-width: 0; }
+.view .wrap { max-width: 560px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; }
+.vhead { display: flex; align-items: center; gap: 12px; }
+.vhead img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--brand); object-fit: cover; background: #fff; flex: none; }
+.vhead h2 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 1.45rem; line-height: 1.15; color: var(--brand); letter-spacing: .04em; }
+.vhead small { display: block; font-size: .82rem; color: var(--muted); }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+.goline { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 1rem; text-decoration: none; }
+.ghost { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; text-decoration: none; }
+/* 匯率 */
+.curs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.curs button { height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: .9rem; }
+.curs button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 800; }
+.amt { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+.amt input { flex: 1; min-width: 0; width: 100%; height: 60px; border: 0; background: none; color: var(--ink); font: 800 2rem/1 var(--f-vi); font-variant-numeric: tabular-nums; }
+.amt input:focus { outline: none; }
+.amt span { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.quick button { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: .85rem; }
+.res { display: grid; gap: 2px; }
+.res div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.res div:last-child { border-bottom: 0; }
+.res span { color: var(--muted); font-size: .9rem; }
+.res b { font: 800 1.5rem/1.2 var(--f-vi); font-variant-numeric: tabular-nums; text-align: right; }
+.res b.vnd { color: var(--brand); }
+.tip { margin: 0; font-size: .85rem; color: var(--muted); }
+.res span { display: grid; }
+.res .src { font-size: .72rem; color: var(--muted); }
+.res .src.mine, .rrow em.mine { color: var(--brand); }
+.rhead { margin: 0; font-weight: 700; }
+.rhead small { font-weight: 500; color: var(--muted); font-size: .8rem; }
+.rrow { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) auto 2.6em; align-items: center; gap: 8px; font-size: .9rem; }
+.rrow input { min-width: 0; width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 10px; font: 700 1rem var(--f-vi); font-variant-numeric: tabular-nums; }
+.rrow input::placeholder { color: var(--muted); font-weight: 500; }
+.rrow em { font-style: normal; font-size: .74rem; color: var(--muted); text-align: right; }
+.billin { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.billin input { min-width: 0; width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 12px; font: 700 1.1rem var(--f-vi); font-variant-numeric: tabular-nums; }
+.billin span { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.billin button { height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+.billlist { display: grid; }
+.billlist div { display: grid; grid-template-columns: auto minmax(0, 1fr) 34px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.billlist span { color: var(--muted); font-size: .85rem; }
+.billlist b { text-align: right; font: 700 1rem var(--f-vi); font-variant-numeric: tabular-nums; }
+.billlist button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
+.ppl { display: flex; align-items: center; gap: 10px; }
+.ppl span { flex: 1; font-weight: 700; }
+.ppl button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); font-size: 1.2rem; }
+.ppl b { min-width: 2ch; text-align: center; font: 800 1.3rem var(--f-vi); }
+.bill .res div:nth-child(2n) { padding-top: 0; }
+.bill .res div:nth-child(2n) b { font-size: 1rem; color: var(--muted); }
+.bill .res div:nth-child(2n+1):not(:first-child) { border-top: 1px solid var(--line); }
+.bill .res div { border-bottom: 0; }
+.rates .ghost, .bill .ghost { min-height: 38px; font-size: .85rem; font-weight: 500; }
+.tip b { color: var(--ink); }
+/* 常用語 */
+.pcat { margin: 6px 2px -4px; font-size: .85rem; font-weight: 700; color: var(--brand); letter-spacing: .1em; }
+.phr { display: grid; gap: 2px; width: 100%; text-align: left; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.phr b { font-size: 1.02rem; }
+.phr i { font-style: normal; font: 600 1rem/1.35 var(--f-vi); color: var(--brand); }
+.phr small { font-size: .8rem; color: var(--muted); }
+.pickbox .pick { background: var(--card); min-height: 64px; }
+.phg.pickbox { border-color: var(--brand); background: var(--accent-soft); }
+.pickbox summary b { color: var(--brand); }
+.pickbox .tms { display: grid; gap: 8px; padding: 0 10px 12px; }
+.team .tms { padding: 0 14px 12px; }
+.splash { position: fixed; inset: 0; z-index: 2000; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--bg); color: var(--muted); }
+.splash b { font: 900 1.5rem var(--f-display); color: var(--brand); letter-spacing: .06em; }
+.phs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phs .phr { padding: 9px 11px; align-content: start; min-width: 0; }
+.phs .phr b { font-size: .95rem; line-height: 1.3; }
+.phs .phr i { font-size: .8rem; font-weight: 500; overflow-wrap: anywhere; }
+.phs .tip { grid-column: 1 / -1; }
+#talkQ { width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 0 12px; font: inherit; }
+#talkAll { display: grid; gap: 8px; }
+#talkAll .pcat { margin: 0 2px; }
+.phg { border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.phg summary { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; cursor: pointer; list-style: none; }
+.phg summary::-webkit-details-marker { display: none; }
+.phg summary b { flex: 1; }
+.phg summary small { color: var(--muted); }
+.phg summary::after { content: "▾"; color: var(--muted); }
+.phg[open] summary { color: var(--brand); }
+.phg[open] summary::after { transform: rotate(180deg); color: var(--brand); }
+.phg .phs { padding: 0 10px 12px; }
+.phg .phr { background: var(--bg); }
+.big .bz small { display: block; margin-top: 6px; font-size: .95rem; }
+.big { position: fixed; inset: 0; z-index: 3000; background: #000; display: grid; place-items: center; padding: 28px max(22px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px)); text-align: center; }
+.big .in { display: grid; gap: 18px; max-width: 900px; }
+.big .bv { font: 800 clamp(2.4rem, 11vw, 5rem)/1.2 var(--f-vi); color: #fff; overflow-wrap: anywhere; }
+.big .bz { font-size: 1.2rem; color: var(--muted); }
+.big .say { justify-self: center; height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--brand); background: none; color: var(--brand); font-weight: 700; }
+.big .say:disabled { opacity: .5; }
+.big .x { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #222; color: #fff; font-size: 24px; }
+.big .mark { position: absolute; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: .78rem; color: var(--brand); opacity: .8; }
+/* 找大支 */
+.svcs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.svc { display: grid; gap: 2px; align-content: start; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; min-height: 88px; }
+.svc:hover { border-color: var(--brand); }
+.svc span { font-size: 1.4rem; }
+.svc b { font-size: .98rem; }
+.svc small { font-size: .78rem; color: var(--muted); line-height: 1.35; }
+#v-contact .pcat { font-size: 1.1rem; margin-top: 10px; }
+.team { display: grid; gap: 4px; }
+.team .it { font-size: 1.1rem; color: var(--brand); margin-bottom: 4px; }
+.tm { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.tm span { flex: 1; min-width: 0; font-size: .88rem; color: var(--muted); }
+.tm span b { display: block; font-size: 1.05rem; color: var(--ink); }
+.tm button, .tm a { flex: none; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: .9rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.tm a { border-color: var(--brand); color: var(--brand); }
+.intro { display: grid; gap: 8px; }
+.intro .it { font-size: 1.1rem; color: var(--brand); }
+.intro p { margin: 0; }
+.intro .if { font-weight: 700; }
+.fee { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.fee b { display: block; text-align: right; }
+.fee small { display: block; text-align: right; color: var(--muted); font-size: .82rem; }
+.intro .in2 { color: var(--muted); font-size: .88rem; }
+.vids { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vids a { padding: 10px 6px; text-align: center; font-weight: 700; border: 1px solid var(--line); border-radius: 12px; color: var(--brand); text-decoration: none; }
+.hlink { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--brand); background: var(--accent-soft); color: var(--ink); text-decoration: none; }
+.hlink > span:first-child { font-size: 1.7rem; }
+.hlink b { display: block; font-size: 1.1rem; color: var(--brand); }
+.hlink small { color: var(--muted); font-size: .82rem; }
+.hlink i { font-style: normal; font-size: 1.6rem; color: var(--brand); }
+.mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mini > div { display: grid; place-items: center; min-width: 0; min-height: 48px; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: center; text-decoration: none; }
+.mini b { font-size: .9rem; line-height: 1.3; overflow-wrap: anywhere; }
+@media (min-width: 520px) { .mini { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wx { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wx b { font-family: var(--f-vi); font-size: 1.05rem; }
+.wx button { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+.actions .book { grid-column: 1 / -1; border: 1px solid var(--brand); color: var(--brand); background: transparent; }
+
+/* 手機版版面：html.m 由下面的「手機版／網頁版」程式決定（預設看螢幕寬度，客人可以按鈕切換） */
+:where(html.m) .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+:where(html.m) .side { display: contents; }
+:where(html.m) .head { grid-row: 1; padding-block: 10px 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 8px; z-index: 3; }
+:where(html.m) h1 { font-size: 1.3rem; }
+:where(html.m) .brand img { width: 44px; height: 44px; }
+:where(html.m) .brand small { font-size: .74rem; }
+:where(html.m) .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+:where(html.m) .chips::-webkit-scrollbar { display: none; }
+:where(html.m) .mapwrap { grid-row: 2; }
+:where(html.m) .list { grid-row: 2; z-index: 2; background: var(--card); padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+:where(html.m) .app:not(.show-list) .list { display: none; }
+:where(html.m) .item { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+:where(html.m) .count { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+:where(html.m) .toggle { display: flex; position: fixed; left: 50%; translate: -50% 0; bottom: calc(18px + var(--tabh, env(safe-area-inset-bottom, 0px))); z-index: 600; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
+:where(html.m) .toggle svg { width: 18px; height: 18px; }
+:where(html.m) .card { top: auto; right: 0; left: 0; bottom: 0; width: auto; max-height: 72%; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+:where(html.m) .card .body { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+:where(html.m) .card img { aspect-ratio: 2 / 1; }
+:where(html.m) .card .body { gap: 6px; }
+:where(html.m) .leaflet-control-zoom { display: none; }
+:where(html.m) .app.card-open .toggle { display: none; }
+:where(html.m) .leaflet-bottom .leaflet-control-attribution { margin-bottom: calc(env(safe-area-inset-bottom, 0px)); }
+/* 切換按鈕；html.frame＝電腦上看手機版（置中一條）；html.shrink＝手機上看網頁版（整頁縮小）。body 有 transform，裡面的 fixed 會跟著 body */
+.srow { display: flex; gap: 8px; align-items: center; }
+.srow .search { flex: 1; min-width: 0; }
+.srow .mode-btn { height: 42px; border-radius: 10px; }
+.mode-btn { flex: none; height: 34px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.mode-btn:hover { border-color: var(--brand); }
+.vhead > div { flex: 1; min-width: 0; }
+html.frame, html.shrink { overflow: hidden; background: #000; }
+html.frame body { position: relative; width: 430px; margin: 0 auto; transform: translateZ(0); box-shadow: 0 0 0 1px var(--line); }
+html.frame .mini { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.frame .big .bv { font-size: 2.8rem; }
+html.shrink { touch-action: pan-x pan-y pinch-zoom; }
+html.shrink body { margin: 0; transform-origin: 0 0; }
+html.shrink .app { grid-template-columns: 320px minmax(0, 1fr); }
+html.shrink .card { width: 320px; }
+@media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+</style>
+
+<div class="app" id="app">
+  <aside class="side">
+    <header class="head">
+      <div class="brand"><img src="logo.jpg" alt="超級大支" width="58" height="58"><div><h1>超級大支旅遊</h1><small>胡志明吃喝玩樂，問大支</small></div></div>
+      <div class="srow"><label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜尋店名、景點、菜色、地區" autocomplete="off" aria-label="搜尋店家">
+      </label><button class="mode-btn" type="button"></button></div>
+      <div class="chips" id="chips" role="toolbar" aria-label="分類"></div>
+      <div class="chips" id="subs" role="toolbar" aria-label="美食類別" hidden></div>
+      <div class="chips" id="dists" role="toolbar" aria-label="地區" hidden></div>
+    </header>
+    <div class="list" id="list" aria-label="店家列表"></div>
+  </aside>
+  <main class="mapwrap">
+    <div id="map" aria-label="美食地圖" data-osm="https://www.openstreetmap.org/copyright" data-nav="https://www.google.com/maps/dir/?api=1&amp;destination=" data-gljs="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" data-glcss="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" data-glleaflet="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js" data-glstyle="https://tiles.openfreemap.org/styles/dark" data-ofm="https://openfreemap.org"></div>
+    <article class="card" id="card" hidden></article>
+    <div class="toast" id="toast" hidden></div>
+  </main>
+  <button class="toggle" id="toggle" type="button"></button>
+</div>
+<div class="splash" id="splash"><b>超級大支旅遊</b><span>載入中…</span></div>
+<section class="view" id="v-rate" hidden></section>
+<section class="view" id="v-talk" hidden></section>
+<section class="view" id="v-act" hidden></section>
+<section class="view" id="v-contact" hidden></section>
+<div class="big" id="big" hidden></div>
+<nav class="tabbar" id="tabbar" hidden aria-label="功能">
+  <button type="button" data-tab="rate" aria-current="true"><span>💱</span>匯率</button>
+  <button type="button" data-tab="map"><span>🗺️</span>地圖</button>
+  <button type="button" data-tab="talk"><span>🗣️</span>常用</button>
+  <button type="button" data-tab="act"><span>🎉</span>活動</button>
+  <button type="button" data-tab="contact"><span>💬</span>找大支</button>
+</nav>
+<div id="links" hidden data-oa="https://line.me/R/oaMessage/" data-add="https://line.me/R/ti/p/"></div>
+
+<script>
+// ── 手機版／網頁版切換：沒選過就看螢幕寬度，選過的記在這台裝置 ──
+(function () {
+  const root = document.documentElement, WEB_W = 760;
+  let pick = '';
+  try { pick = localStorage.getItem('layout') || ''; } catch (e) {}
+  function labels() {
+    const m = root.classList.contains('m');
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      const t = m ? '🖥️ 網頁版' : '📱 手機版';
+      if (b.textContent !== t) { b.textContent = t; b.title = '切換成' + (m ? '網頁版' : '手機版'); }
+    });
+  }
+  function apply() {
+    const w = root.clientWidth, hh = root.clientHeight;
+    const m = pick ? pick === 'm' : w < 900;
+    const shrink = !m && w < WEB_W;
+    root.classList.toggle('m', m);
+    root.classList.toggle('frame', m && w >= 900);
+    root.classList.toggle('shrink', shrink);
+    const st = document.body.style, k = w / WEB_W;
+    st.width = shrink ? WEB_W + 'px' : '';
+    st.height = shrink ? hh / k + 'px' : '';
+    st.transform = shrink ? 'scale(' + k + ')' : '';
+    labels();
+  }
+  apply();
+  window.modeLabels = labels;
+  window.addEventListener('resize', apply);
+  window.addEventListener('load', apply);
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.mode-btn')) return;
+    pick = root.classList.contains('m') ? 'w' : 'm';
+    try { localStorage.setItem('layout', pick); } catch (err) {}
+    document.getElementById('app').classList.remove('show-list');
+    apply();
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('layoutchange'));
+  });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+function start(SHOPS, BASE, PICKS, APP) {
+const CATS = [
+  { key: '經典河粉與湯麵', short: '河粉湯麵', c: '--c1' },
+  { key: '烤肉飯與麵包', short: '碎米飯・麵包', c: '--c2' },
+  { key: '特色小吃與春捲', short: '小吃・春捲', c: '--c3' },
+  { key: '海鮮熱炒與火鍋', short: '海鮮・火鍋', c: '--c4' },
+  { key: '中港式與堤岸風味', short: '中港・堤岸', c: '--c5' },
+  { key: '異國平價與甜點咖啡', short: '異國・甜點', c: '--c6' },
+  { key: '服飾購物', short: '服飾・購物', c: '--c7', g: '購物' },
+  { key: '住宿', short: '住宿', c: '--c8', g: '其他' },
+  { key: '交通', short: '交通', c: '--c9', g: '其他' },
+  { key: '景點活動', short: '景點・活動', c: '--c10', g: '樂' },
+];
+// 大分類：食、購物、樂；沒寫 g 的類別都算「食」；「其他」（住宿、交通）沒有自己的按鈕，只在「全部」看得到
+const GROUPS = [['食', '🍜'], ['購物', '🛍️'], ['樂', '🎡']];
+const groupOf = k => catOf(k).g || '食';
+const iconOf = k => (GROUPS.find(g => g[0] === groupOf(k)) || ['', '📍'])[1];
+const pic = (s, n) => s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy"${n ? ` width="${n}" height="${n}"` : ''}>` : `<span class="nopic">${iconOf(s.cat)}</span>`;
+const DISTRICTS = [
+  ['第一郡', 10.7745, 106.7015], ['第三郡', 10.7835, 106.6855], ['第四郡', 10.7585, 106.7045], ['第五郡', 10.7545, 106.6695],
+  ['第十郡', 10.7715, 106.6655], ['第十一郡', 10.7635, 106.6455], ['第六郡', 10.7465, 106.6355], ['第八郡', 10.7405, 106.6655],
+  ['富潤郡', 10.7995, 106.6815], ['平盛郡', 10.8075, 106.7105], ['新平郡', 10.8015, 106.6525], ['新富郡', 10.7895, 106.6275], ['舊邑郡', 10.8325, 106.6705],
+];
+const catOf = k => CATS.find(c => c.key === k) || CATS[0];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+// ── 底圖：OpenStreetMap 道路、河流、公園，自己畫在畫布上 ──
+const TS = 256;
+const mx = lng => (lng + 180) / 360;
+const my = lat => { const s = Math.sin(lat * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
+// 店家和底圖可以晚一點才到：先開匯率、常用語，資料到了再 fillMap 把地圖畫上去
+const FEATS = [];
+const toFeat = f => {
+  const n = f.c.length / 2, xs = new Float64Array(n), ys = new Float64Array(n);
+  let a = 0, b = 0, x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+  for (let i = 0; i < n; i++) {
+    a += f.c[2 * i]; b += f.c[2 * i + 1];
+    const x = mx(b / 1e5), y = my(a / 1e5); xs[i] = x; ys[i] = y;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  return { k: f.k, n: f.n, xs, ys, x0, y0, x1, y1 };
+};
+let PAL = {};
+function readPalette() {
+  PAL = { land: css('--land'), water: css('--water'), park: css('--park'), road: css('--road'), roadCase: css('--road-case'), major: css('--road-major'), majorCase: css('--road-major-case') };
+}
+readPalette();
+const BaseLayer = L.GridLayer.extend({
+  createTile(coords) {
+    const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = cv.height = TS * dpr;
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    const z = coords.z, W = TS * 2 ** z, ox = coords.x * TS, oy = coords.y * TS, pad = 24 / W;
+    const bx0 = ox / W - pad, by0 = oy / W - pad, bx1 = (ox + TS) / W + pad, by1 = (oy + TS) / W + pad;
+    ctx.fillStyle = PAL.land; ctx.fillRect(0, 0, TS, TS);
+    const vis = FEATS.filter(f => f.x1 >= bx0 && f.x0 <= bx1 && f.y1 >= by0 && f.y0 <= by1);
+    const path = f => { ctx.beginPath(); for (let i = 0; i < f.xs.length; i++) { const x = f.xs[i] * W - ox, y = f.ys[i] * W - oy; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
+    const s = Math.max(0.5, (z - 11) * 0.62);
+    for (const [k, fill] of [['g', PAL.park], ['w', PAL.water]]) {
+      ctx.fillStyle = fill;
+      for (const f of vis) if (f.k === k) { path(f); ctx.closePath(); ctx.fill(); }
+    }
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.strokeStyle = PAL.water; ctx.lineWidth = Math.max(1.5, 3 * s);
+    for (const f of vis) if (f.k === 'r') { path(f); ctx.stroke(); }
+    const roads = [['t', 1.1, PAL.road, PAL.roadCase, 13], ['s', 1.7, PAL.road, PAL.roadCase, 12], ['p', 2.3, PAL.major, PAL.majorCase, 0], ['m', 3, PAL.major, PAL.majorCase, 0]];
+    for (const [k, w, fill, cas, minZ] of roads) {
+      if (z < minZ) continue;
+      const lw = w * s;
+      if (z >= 14) { ctx.strokeStyle = cas; ctx.lineWidth = lw + 1.6; for (const f of vis) if (f.k === k) { path(f); ctx.stroke(); } }
+      // 縮小時只畫一條線，用邊框色才看得出來；放大後畫邊框＋路面
+      ctx.strokeStyle = z >= 14 ? fill : cas; ctx.lineWidth = lw;
+      for (const f of vis) if (f.k === k) { path(f); ctx.stroke(); }
+    }
+    return cv;
+  },
+});
+
+const map = L.map('map', {
+  zoomControl: false, minZoom: 12, maxZoom: 18, zoomSnap: 0.5,
+  maxBounds: [[10.70, 106.58], [10.87, 106.76]], maxBoundsViscosity: 0.8, attributionControl: true,
+});
+L.control.zoom({ position: 'bottomright', zoomInTitle: '放大', zoomOutTitle: '縮小' }).addTo(map);
+// 程式裡不寫網址：Apps Script 會把 // 之後的字當註解刪掉（字串裡的也會），網址都放在 #map 的 data-* 屬性
+const URLS = document.getElementById('map').dataset;
+map.attributionControl.setPrefix(false).addAttribution('底圖資料 © <a href="' + URLS.osm + '" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者');
+const base = new BaseLayer({ tileSize: TS, updateWhenZooming: false, keepBuffer: 4 }).addTo(map);
+// 不用 ?. ?? 這類新寫法：Apps Script 網頁版載入時會出錯
+const darkMq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => { readPalette(); base.redraw(); });
+new MutationObserver(() => { readPalette(); base.redraw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+// 路名（放大才顯示）
+const roadLabels = L.layerGroup();
+function drawRoadNames() {
+  const byName = {};
+  for (const f of FEATS) if (f.n && 'mpsr'.includes(f.k)) (byName[f.n] = byName[f.n] || []).push(f);
+  const placed = [];
+  // 同名路名之間至少隔約 1.1 公里
+  const MIN = 0.0000105;
+  for (const [name, fs] of Object.entries(byName)) {
+    const segs = [];
+    for (const f of fs) for (let i = 1; i < f.xs.length; i++) {
+      const dx = f.xs[i] - f.xs[i - 1], dy = f.ys[i] - f.ys[i - 1], len = Math.hypot(dx, dy);
+      if (len > 0.0000012) segs.push({ x: (f.xs[i] + f.xs[i - 1]) / 2, y: (f.ys[i] + f.ys[i - 1]) / 2, a: Math.atan2(dy, dx), len });
+    }
+    segs.sort((a, b) => b.len - a.len);
+    for (const sg of segs) {
+      if (placed.some(p => Math.hypot(p.x - sg.x, p.y - sg.y) < (p.n === name ? MIN : MIN / 5))) continue;
+      placed.push({ x: sg.x, y: sg.y, n: name });
+      let deg = sg.a * 180 / Math.PI; if (deg > 90) deg -= 180; if (deg < -90) deg += 180;
+      const lng = sg.x * 360 - 180, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * sg.y))) * 180 / Math.PI;
+      roadLabels.addLayer(L.marker([lat, lng], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'road-label', iconSize: [0, 0], html: `<span style="rotate:${deg.toFixed(1)}deg">${esc(name)}</span>` }) }));
+    }
+  }
+}
+const distLabels = L.layerGroup(DISTRICTS.map(([n, la, ln]) => L.marker([la, ln], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'dist-label', iconSize: [0, 0], html: n }) })));
+function updateLabels() {
+  const z = map.getZoom();
+  z >= 15.5 && !glLayer ? roadLabels.addTo(map) : roadLabels.remove();
+  z <= 15 && !zoneLayer ? distLabels.addTo(map) : distLabels.remove();
+}
+map.on('zoomend', updateLabels);
+
+// ── 店家標記 ──
+const markers = new Map();
+function addShop(s) {
+  s.hay = fold([s.zh, s.vi, s.note, s.dist, s.addr, s.cat].join(' '));
+  const c = catOf(s.cat).c;
+  const m = L.marker([s.lat, s.lng], {
+    title: s.zh, riseOnHover: true,
+    icon: L.divIcon({ className: 'pin-wrap', iconSize: [28, 28], iconAnchor: [4, 28], html: `<div class="pin" style="--cc:var(${c})"><span>${s.no}</span></div>` }),
+  }).on('click', () => open(s.no, false));
+  markers.set(s.no, m);
+  shopLayer.addLayer(m);
+}
+const shopLayer = L.layerGroup().addTo(map);
+let mapReady = false;
+function fillMap(shops, baseData, zones) {
+  if (shops !== SHOPS) shops.forEach(x => SHOPS.push(x));
+  baseData.forEach(f => FEATS.push(toFeat(f)));
+  drawRoadNames();
+  SHOPS.forEach(addShop);
+  mapReady = true;
+  map.invalidateSize();
+  const hasZones = setZones(zones);
+  if (!hasZones) map.fitBounds(L.latLngBounds(SHOPS.map(x => [x.lat, x.lng])), { padding: [30, 30], animate: false });
+  base.redraw();
+  updateLabels();
+  renderChips(); render();
+  if (hasZones) fitAll();
+  useNewBase();
+}
+
+// ── 新底圖：OpenFreeMap 向量地圖改成黑金配色；載不到（或手機不支援 WebGL）就留原本自己畫的底圖 ──
+let glLayer = null;
+const LANDMARKS = [['🛍️ 濱城市場', 10.7725, 106.6980], ['🏛️ 統一宮', 10.7770, 106.6953], ['⛪ 紅教堂', 10.7798, 106.6990], ['🎉 范五老・碧文街', 10.7672, 106.6930], ['⛲ 阮惠步行街', 10.7738, 106.7035], ['🏙️ Landmark 81', 10.7950, 106.7220], ['✈️ 新山一機場', 10.8160, 106.6580]];
+const landmarks = L.layerGroup(LANDMARKS.map(x => L.marker([x[1], x[2]], { interactive: false, keyboard: false, zIndexOffset: -1000, icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="lm">${x[0]}</div>` }) })));
+function loadScript(src) {
+  return new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+}
+function hasWebGL() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+}
+// 黑金配色：路用金色深淺分大小、水藍、公園綠；地名用中文，路名用越南文（跟路牌一樣）
+function goldStyle(st) {
+  const W = (a, b, c) => ['interpolate', ['exponential', 1.4], ['zoom'], 11, a, 14, b, 18, c];
+  const ZH = ['coalesce', ['get', 'name:zh-Hant'], ['get', 'name:zh'], ['get', 'name:vi'], ['get', 'name']];
+  const VI = ['coalesce', ['get', 'name:vi'], ['get', 'name']];
+  st.layers = st.layers.filter(l => !/place_(other|suburb|village|town|city|city_large)|oneway|casing/.test(l.id));
+  st.layers.forEach(l => {
+    const p = l.paint = l.paint || {};
+    if (l.id === 'background') p['background-color'] = '#1a1a18';
+    if (l.id === 'water') p['fill-color'] = '#17384a';
+    if (l.id === 'waterway') p['line-color'] = '#17384a';
+    if (/landuse_park|landcover_wood/.test(l.id)) l.paint = { 'fill-color': '#22381f', 'fill-opacity': 0.9 };
+    if (l.id === 'landuse_residential') l.paint = { 'fill-color': '#1f1f1c' };
+    if (l.id === 'building') l.paint = { 'fill-color': '#2a2a26', 'fill-outline-color': '#35342f' };
+    if (l.id === 'highway_path') p['line-color'] = '#35342f';
+    const w = { highway_minor: W(0.2, 1.1, 9), highway_major_inner: W(0.6, 2.4, 13), highway_major_subtle: W(0.6, 2.4, 13), highway_motorway_inner: W(1, 3, 15), highway_motorway_subtle: W(1, 3, 15) }[l.id];
+    if (w) { p['line-width'] = w; p['line-color'] = l.id === 'highway_minor' ? '#3b3a34' : /motorway/.test(l.id) ? '#b8934a' : '#6b5a2e'; p['line-opacity'] = 1; }
+    if (/railway|aeroway|boundary/.test(l.id) && l.type === 'line') p['line-color'] = '#2c2b27';
+    if (/aeroway-(area|runway)/.test(l.id) && l.type === 'fill') l.paint = { 'fill-color': '#262520' };
+    if (l.type === 'symbol' && l.layout && l.layout['text-field']) {
+      l.layout['text-field'] = /place|water_name/.test(l.id) ? ZH : VI;
+      Object.assign(p, { 'text-color': /water/.test(l.id) ? '#6fb0cf' : /place/.test(l.id) ? '#efe6cc' : '#c9bf9f', 'text-halo-color': '#14130f', 'text-halo-width': 1.4 });
+    }
+  });
+  return st;
+}
+function useNewBase() {
+  if (!URLS.gljs || !window.fetch || !window.Promise || !hasWebGL()) return;
+  const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = URLS.glcss; document.head.appendChild(lk);
+  Promise.all([loadScript(URLS.gljs).then(() => loadScript(URLS.glleaflet)), fetch(URLS.glstyle).then(r => r.json())]).then(res => {
+    if (!window.maplibregl || !L.maplibreGL) return;
+    glLayer = L.maplibreGL({ style: goldStyle(res[1]), localIdeographFontFamily: '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', fadeDuration: 0 }).addTo(map);
+    const box = glLayer.getContainer ? glLayer.getContainer() : null;
+    if (box) box.style.opacity = 0;
+    const gm = glLayer.getMaplibreMap();
+    // 新底圖畫好才換掉舊的；12 秒還沒好就放棄，留舊的
+    const give = setTimeout(() => { if (glLayer) { map.removeLayer(glLayer); glLayer = null; } }, 12000);
+    gm.once('load', () => {
+      clearTimeout(give);
+      if (box) box.style.opacity = 1;
+      map.removeLayer(base);
+      map.attributionControl.addAttribution('<a href="' + URLS.ofm + '" target="_blank" rel="noopener">OpenFreeMap</a>');
+      updateLabels(); updateZones();
+    });
+  }).catch(() => {});
+}
+
+// ── 分區：全市看各郡有幾家，點一區放大；放大到 ZONE_Z 以上才顯示店家圖釘 ──
+const ZONE_Z = 13.5;
+let zoneLayer = null, zoneFocus = '', zoneCount = {}, zoneDist = false;
+function leaveZone() { zoneFocus = ''; if (zoneDist) { dist = ''; zoneDist = false; renderChips(); } render(); }
+const zoneByName = {};
+const zoneLabels = L.layerGroup();
+const zoomedIn = () => map.getZoom() >= ZONE_Z;
+function zoneStyle(f) {
+  const p = f.properties, n = zoneCount[p.n] || 0;
+  if (!zoomedIn()) return { color: p.c, weight: n ? 2.2 : 1.4, opacity: 0.9, fillColor: p.c, fillOpacity: n ? 0.3 : 0.12 };
+  if (zoneFocus) return p.n === zoneFocus ? { color: '#d4a845', weight: 3.5, opacity: 1, fillColor: p.c, fillOpacity: 0.06 } : { color: '#444', weight: 1, opacity: 0.8, fillColor: '#000', fillOpacity: 0.5 };
+  return { color: p.c, weight: 1.2, opacity: 0.55, fillOpacity: 0 };
+}
+function focusZone(n) {
+  const l = zoneByName[n]; if (!l || !zoneCount[n]) return;
+  // 跟上面的地區按鈕同步：列表也只列這一區
+  zoneFocus = n; dist = n; zoneDist = true;
+  renderChips();
+  const b = l.getBounds();
+  map.setView(b.getCenter(), Math.max(map.getBoundsZoom(b, false, L.point(20, 20)), ZONE_Z + 0.5));
+  render();
+}
+function fitAll() {
+  const pts = [];
+  zoneLayer.eachLayer(l => { if (zoneCount[l.feature.properties.n]) pts.push(l.getBounds()); });
+  const b = pts.length ? pts.reduce((a, x) => a.extend(x), L.latLngBounds(pts[0].getSouthWest(), pts[0].getNorthEast())) : null;
+  if (b) map.fitBounds(b, { padding: [20, 20], maxZoom: ZONE_Z - 0.5 });
+}
+const ZoneBack = L.Control.extend({
+  onAdd() {
+    const b = L.DomUtil.create('button', 'zback');
+    b.type = 'button'; b.textContent = '← 全市分區';
+    L.DomEvent.disableClickPropagation(b);
+    b.addEventListener('click', () => { leaveZone(); if (!cardEl.hidden) closeCard(); fitAll(); });
+    return b;
+  },
+});
+const zoneBack = new ZoneBack({ position: 'topleft' });
+function setZones(fc) {
+  if (!fc || !fc.features || !fc.features.length) return false;
+  zoneLayer = L.geoJSON(fc, {
+    style: zoneStyle,
+    onEachFeature: (f, l) => { zoneByName[f.properties.n] = l; l.on('click', e => { if (zoomedIn()) return; L.DomEvent.stopPropagation(e); focusZone(f.properties.n); }); },
+  }).addTo(map);
+  fc.features.forEach(f => {
+    const p = f.properties;
+    const m = L.marker([p.y, p.x], { keyboard: false, zIndexOffset: 500, icon: L.divIcon({ className: '', iconSize: [0, 0] }) });
+    m.on('click', () => focusZone(p.n));
+    p.mark = m; zoneLabels.addLayer(m);
+  });
+  map.on('zoomend', () => { if (!zoomedIn() && zoneFocus) leaveZone(); else updateZones(); });
+  return true;
+}
+function updateZones(rows) {
+  if (!zoneLayer) return;
+  zoneCount = {};
+  rows = rows || filtered();
+  rows.forEach(s => { const d = distOf(s); zoneCount[d] = (zoneCount[d] || 0) + 1; });
+  zoneLayer.setStyle(zoneStyle);
+  const z = zoomedIn();
+  zoneLayer.eachLayer(l => {
+    const p = l.feature.properties, n = zoneCount[p.n] || 0;
+    p.mark.setIcon(L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="zl${n ? '' : ' none'}" style="--zc:${p.c}">${esc(p.n)}${n ? `<b>${n}</b>` : ''}</div>` }));
+  });
+  // 點了某一區：只留那一區的圖釘（打開的那家照樣留著）
+  if (z && zoneFocus) { const ids = new Set(rows.filter(s => distOf(s) === zoneFocus || s.no === current).map(s => s.no)); markers.forEach((m, no) => ids.has(no) ? shopLayer.addLayer(m) : shopLayer.removeLayer(m)); }
+  if (z) { map.removeLayer(zoneLabels); shopLayer.addTo(map); zoneBack.addTo(map); if (glLayer) landmarks.addTo(map); }
+  else { zoneLabels.addTo(map); map.removeLayer(shopLayer); zoneBack.remove(); map.removeLayer(landmarks); }
+}
+
+
+// ── 篩選、列表 ──
+const app = document.getElementById('app'), listEl = document.getElementById('list'), chipsEl = document.getElementById('chips'), subsEl = document.getElementById('subs');
+const qEl = document.getElementById('q'), cardEl = document.getElementById('card'), toggleEl = document.getElementById('toggle'), toastEl = document.getElementById('toast');
+let cat = '', current = null;
+let goTab = () => {};
+// 手機上的小存檔（收藏、匯率、分帳）；無痕模式等存不了時不報錯
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} } };
+// 收藏：存店家編號
+const FAV = new Set((function () { try { return JSON.parse(store.get('fav') || '[]'); } catch (e) { return []; } })());
+const FAV_KEY = '__fav';
+function toggleFav(no) {
+  if (FAV.has(no)) { FAV.delete(no); toast('已取消收藏'); } else { FAV.add(no); toast('已收藏，點上面「❤️ 收藏」看全部'); }
+  store.set('fav', JSON.stringify([...FAV]));
+  renderChips(); render();
+}
+
+// ── 地區：店多的郡自己一顆，其他併成「其他區」；跟上面的分類可以一起選 ──
+const DIST_MIN = 6, OTHER = '__other', distsEl = document.getElementById('dists');
+let dist = '', BIG = [];
+// 同一區寫法不同（第十一郡、十一郡）當同一區，一律顯示「第十一郡」
+const distOf = s => String(s.distShort || '').replace(/^(?=十.郡)/, '第');
+function bigDists() {
+  const n = {};
+  SHOPS.forEach(s => { const d = distOf(s); if (d) n[d] = (n[d] || 0) + 1; });
+  return Object.keys(n).filter(d => n[d] >= DIST_MIN).sort((a, b) => n[b] - n[a]);
+}
+const inDist = (s, d) => !d || (d === OTHER ? BIG.indexOf(distOf(s)) < 0 : distOf(s) === d);
+function renderDists() {
+  distsEl.hidden = !BIG.length;
+  distsEl.innerHTML = [['', '📍 全部區']].concat(BIG.map(d => [d, d]), [[OTHER, '其他區']])
+    .map(d => `<button class="chip" type="button" data-dist="${esc(d[0])}" aria-pressed="${d[0] === dist}">${esc(d[1])} <b>${SHOPS.filter(s => inCat(s, cat) && inDist(s, d[0])).length}</b></button>`).join('');
+}
+
+function renderChips() {
+  BIG = bigDists();
+  renderDists();
+  const grp = cat.startsWith('g:') ? cat.slice(2) : cat && cat !== FAV_KEY ? groupOf(cat) : '';
+  const count = k => SHOPS.filter(s => inCat(s, k) && inDist(s, dist)).length;
+  const chip = (c, on) => {
+    const n = count(c.key);
+    return `<button class="chip" type="button" data-cat="${esc(c.key)}" aria-pressed="${on}" style="${c.c ? `--cc:var(${c.c})` : ''}">${c.c ? '<i></i>' : ''}${esc(c.short)} <b>${n}</b></button>`;
+  };
+  chipsEl.innerHTML = [{ key: '', short: '全部' }].concat(GROUPS.map(g => ({ key: 'g:' + g[0], short: g[1] + ' ' + g[0] })), [{ key: FAV_KEY, short: '❤️ 收藏' }])
+    .map(c => chip(c, c.key === cat || (grp && c.key === 'g:' + grp))).join('');
+  subsEl.hidden = grp !== '食';
+  subsEl.innerHTML = grp === '食' ? CATS.filter(c => !c.g).map(c => chip(c, c.key === cat)).join('') : '';
+}
+const inCat = (s, k) => !k || (k === FAV_KEY ? FAV.has(s.no) : k.startsWith('g:') ? groupOf(s.cat) === k.slice(2) : s.cat === k);
+function filtered() {
+  const q = fold(qEl.value.trim());
+  return SHOPS.filter(s => inCat(s, cat) && inDist(s, dist) && (!q || q.split(/\s+/).every(w => s.hay.includes(w))));
+}
+// ── 營業時間：hours 是文字，例「06:00-22:00」「一-五 10:00-14:00,17:00-22:00；六日 休」「24小時」；看不懂或空白就不標 ──
+const WEEK = '日一二三四五六', SHUT_RE = /歇業|關閉/;
+function parseHours(text) {
+  const out = [null, null, null, null, null, null, null];
+  const parts = String(text || '').split(/[；;]/).map(x => x.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  for (const p of parts) {
+    const m = /^([日一二三四五六\-]+) +(.+)$/.exec(p), body = m ? m[2] : p;
+    let days = [0, 1, 2, 3, 4, 5, 6];
+    if (m) {
+      const r = /^(.)-(.)$/.exec(m[1]);
+      days = [];
+      if (r) { let d = WEEK.indexOf(r[1]); const z = WEEK.indexOf(r[2]); for (let i = 0; i < 7; i++) { days.push(d); if (d === z) break; d = (d + 1) % 7; } }
+      else m[1].split('').forEach(c => { if (c !== '-') days.push(WEEK.indexOf(c)); });
+    }
+    let spans = [];
+    if (/^24/.test(body)) spans = [[0, 1440]];
+    else if (body !== '休') {
+      for (const t of body.split(/[,、，]/)) {
+        const h = /^ *([0-9]{1,2}):([0-9]{2}) *[-–~] *([0-9]{1,2}):([0-9]{2}) *$/.exec(t);
+        if (!h) return null;
+        const a = +h[1] * 60 + +h[2]; let b = +h[3] * 60 + +h[4];
+        if (b <= a) b += 1440;
+        spans.push([a, b]);
+      }
+    }
+    days.forEach(d => { out[d] = spans; });
+  }
+  return out;
+}
+const hhmm = n => { const x = n % 1440; return ('0' + Math.floor(x / 60)).slice(-2) + ':' + ('0' + x % 60).slice(-2); };
+// 用越南時間算，客人還在台灣時看也對
+function vnNow() { const d = new Date(Date.now() + 7 * 3600e3); return { d: d.getUTCDay(), t: d.getUTCHours() * 60 + d.getUTCMinutes() }; }
+function openState(s) {
+  if (SHUT_RE.test(s.hours || '')) return { open: false, gone: true, text: s.hours };
+  if (s.hrs === undefined) s.hrs = parseHours(s.hours);
+  const H = s.hrs; if (!H) return null;
+  const n = vnNow(), at = k => H[(n.d + k + 7) % 7] || [];
+  // 昨天開到半夜、今天的時段；接連的（24 小時）當成一直開
+  const on = [].concat(at(-1).map(x => x[1] - 1440 > n.t ? x[1] - 1440 : 0), at(0).map(x => x[0] <= n.t && n.t < x[1] ? x[1] : 0)).filter(Boolean);
+  if (on.length) {
+    const end = Math.max.apply(null, on), all = H.every(x => x && x.length && x[0][0] === 0 && x[0][1] === 1440);
+    const more = end === 1440 ? at(1).filter(x => x[0] === 0)[0] : null;
+    return { open: true, text: all || (more && more[1] === 1440) ? '24 小時營業' : '營業中・到 ' + hhmm(more ? more[1] : end) };
+  }
+  for (let k = 0; k < 8; k++) {
+    const next = at(k).filter(x => k || x[0] > n.t)[0];
+    if (next) return { open: false, text: '休息中・' + (k === 0 ? '' : k === 1 ? '明天 ' : '星期' + WEEK[(n.d + k) % 7] + ' ') + hhmm(next[0]) + ' 開' };
+  }
+  return { open: false, text: '休息中' };
+}
+const dayText = x => !x ? '—' : !x.length ? '休息' : x.map(y => y[1] - y[0] === 1440 ? '24 小時' : hhmm(y[0]) + '–' + hhmm(y[1])).join('、');
+function hoursHtml(s) {
+  const st = openState(s); if (!st) return '';
+  if (st.gone) return `<p class="hr no">🕒 <b>${esc(st.text)}</b></p>`;
+  const n = vnNow().d;
+  return `<details class="hr${st.open ? '' : ' no'}"><summary>🕒 <b>${st.text}</b>　今天 ${dayText(s.hrs[n])}</summary><ul>${[1, 2, 3, 4, 5, 6, 0].map(d => `<li${d === n ? ' class="today"' : ''}>星期${WEEK[d]}　${dayText(s.hrs[d])}</li>`).join('')}<li>國定假日、過年可能不同</li></ul></details>`;
+}
+const shutOf = s => { const st = openState(s); return !!st && !st.open; };
+const openSig = () => SHOPS.map(s => { const st = openState(s); return st ? st.text : ''; }).join();
+let lastSig = '';
+// 每分鐘看一次，有店開門或打烊才重畫
+setInterval(() => { if (mapReady && !document.hidden && openSig() !== lastSig) render(); }, 60000);
+// ── 排序：評分高到低、離我最近（直線距離）；再按一次回原本順序 ──
+let sort = '', me = null, meMark = null, locating = false, sortMsg = '';
+function distM(s) {
+  const r = Math.PI / 180;
+  const x = (s.lng - me[1]) * r * Math.cos((s.lat + me[0]) / 2 * r), y = (s.lat - me[0]) * r;
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+const distText = s => { const m = distM(s); return m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + ' 公尺' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + ' 公里'; };
+function sorted(rows) {
+  if (sort === 'rate') return rows.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0));
+  if (sort === 'near' && me) return rows.slice().sort((a, b) => distM(a) - distM(b));
+  return rows;
+}
+function setSort(k) {
+  sortMsg = '';
+  if (locating) return;
+  if (sort === k) { sort = ''; render(); return; }
+  if (k !== 'near') { sort = k; render(); listEl.scrollTop = 0; return; }
+  const fail = e => {
+    locating = false;
+    sortMsg = e && e.code === 1 ? '沒有定位權限。請到手機設定打開瀏覽器（或 LINE）的定位，再按一次。' : '抓不到你的位置，請打開手機定位再按一次。';
+    render();
+  };
+  if (!navigator.geolocation) { fail(); return; }
+  locating = true; render();
+  navigator.geolocation.getCurrentPosition(p => {
+    locating = false; sort = 'near';
+    me = [p.coords.latitude, p.coords.longitude];
+    if (meMark) meMark.setLatLng(me);
+    else meMark = L.circleMarker(me, { radius: 8, color: '#fff', weight: 3, fillColor: '#2b7fff', fillOpacity: 1 }).addTo(map);
+    render(); listEl.scrollTop = 0;
+    const close = sorted(filtered()).slice(0, 5);
+    if (close.length && distM(close[0]) < 30000) map.fitBounds(L.latLngBounds([me].concat(close.map(s => [s.lat, s.lng]))), { padding: [40, 40], maxZoom: 16, animate: false });
+  }, fail, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+}
+function sortBar(n) {
+  const btn = (k, t) => `<button class="chip" type="button" data-sort="${k}" aria-pressed="${sort === k}">${t}</button>`;
+  return `<div class="count"><span>${n} 個地點</span>${btn('rate', '⭐ 評分')}${btn('near', locating ? '定位中…' : '📍 離我最近')}${sortMsg ? `<p>${sortMsg}</p>` : ''}</div>`;
+}
+function render() {
+  const rows = sorted(filtered());
+  const ids = new Set(rows.map(s => s.no));
+  markers.forEach((m, no) => ids.has(no) ? shopLayer.addLayer(m) : shopLayer.removeLayer(m));
+  lastSig = openSig();
+  SHOPS.forEach(s => { const m = markers.get(s.no), el = m && m.getElement(); if (el) el.classList.toggle('shut', shutOf(s)); });
+  listEl.innerHTML = sortBar(rows.length) + (rows.length ? rows.map(s => `
+    <button class="item${shutOf(s) ? ' shut' : ''}" type="button" data-no="${s.no}" aria-current="${s.no === current}" style="--cc:var(${catOf(s.cat).c})">
+      ${pic(s, 68)}
+      <span class="t"><strong>${esc(s.zh)}${FAV.has(s.no) ? ' <span class="favmark" aria-label="已收藏">❤️</span>' : ''}</strong><span class="vi">${esc(s.vi)}</span>
+      <span class="m"><span class="dot">${s.no}</span>${s.rating ? `<span class="star">${s.rating.toFixed(1)}</span>` : ''}<span>${esc(s.distShort)}</span>${me ? `<span>${distText(s)}</span>` : ''}</span>${openState(s) ? `<span class="hr">${openState(s).text}</span>` : ''}</span>
+    </button>`).join('') : !mapReady ? '<p class="empty">載入店家中…</p>' : (dist && !qEl.value.trim() ? '<p class="empty">這一區目前沒有，按上面「📍 全部區」看其他地方。</p>' : cat === FAV_KEY && !qEl.value.trim() ? '<p class="empty">還沒有收藏。打開店家，按店名旁的 ♡ 就能收藏。</p>' : '<p class="empty">' + (cat.startsWith('g:') && !qEl.value.trim() ? '這一類大支還在整理，想知道直接點下面「找大支」問 😊' : '找不到符合的地點，換個關鍵字或類別試試。') + '</p>'));
+  updateZones(rows);
+  toggleEl.innerHTML = app.classList.contains('show-list')
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>看地圖'
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>${mapReady ? `列表 ${rows.length} 個` : '載入店家中…'}`;
+}
+const pickCat = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  cat = b.dataset.cat === cat && b.parentElement === subsEl ? 'g:食' : b.dataset.cat;
+  showPicked((subsEl.hidden ? chipsEl : subsEl));
+};
+function showPicked(row) {
+  // 手機版點類別、地區：先顯示篩出來的店家列表
+  if (document.documentElement.classList.contains('m')) { if (!cardEl.hidden) closeCard(); app.classList.add('show-list'); listEl.scrollTop = 0; }
+  renderChips(); render();
+  const pressed = row.querySelector('[aria-pressed="true"]') || chipsEl.querySelector('[aria-pressed="true"]');
+  if (pressed) pressed.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const rows = filtered(); if (rows.length) map.fitBounds(L.latLngBounds(rows.map(s => [s.lat, s.lng])), { padding: [40, 40], maxZoom: 16 });
+}
+distsEl.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  dist = b.dataset.dist === dist ? '' : b.dataset.dist;
+  showPicked(distsEl);
+});
+chipsEl.addEventListener('click', pickCat);
+subsEl.addEventListener('click', pickCat);
+qEl.addEventListener('input', render);
+listEl.addEventListener('click', e => {
+  const k = e.target.closest('[data-sort]'); if (k) { setSort(k.dataset.sort); return; }
+  const b = e.target.closest('.item'); if (b) open(+b.dataset.no, true);
+});
+toggleEl.addEventListener('click', () => { app.classList.toggle('show-list'); render(); if (!app.classList.contains('show-list')) map.invalidateSize(); });
+
+// ── 店家卡片 ──
+const NAV_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 11.3 12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4ZM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5Z"/></svg>';
+function open(no, fromList) {
+  const s = SHOPS.find(x => x.no === no); if (!s) return;
+  goTab('map');
+  current = no;
+  markers.forEach((m, n) => setPinOn(m, n === no));
+  const c = catOf(s.cat);
+  const nav = URLS.nav + s.lat + ',' + s.lng;
+  cardEl.style.setProperty('--cc', `var(${c.c})`);
+  cardEl.innerHTML = `
+    <button class="close" type="button" aria-label="關閉">×</button>
+    ${pic(s)}
+    <div class="body">
+      <div class="meta"><span class="cat"><i></i>${esc(c.short)}</span><span>${esc(s.distShort)}</span><span>No.${s.no}</span>${me ? `<span>離你 ${distText(s)}</span>` : ''}</div>
+      <div class="ttl"><h2>${esc(s.zh)}</h2><button class="fav" type="button" data-fav aria-pressed="${FAV.has(s.no)}" aria-label="收藏">${FAV.has(s.no) ? '❤️' : '♡'}<span>${FAV.has(s.no) ? '已收藏' : '收藏'}</span></button></div>
+      <p class="vi">${esc(s.vi)}</p>
+      ${s.rating ? `<p class="rate"><span class="star">${s.rating.toFixed(1)}</span>　${s.reviews ? `Google ${s.reviews.toLocaleString()} 則評論` : ''}</p>` : ''}
+      <p class="note">${esc(s.note)}</p>
+      ${hoursHtml(s)}
+      <div class="addr"><span>${esc(s.addr)}</span><button type="button" data-copy>複製地址</button></div>
+      <div class="actions">
+        <a class="go" href="${nav}" target="_blank" rel="noopener">${NAV_ICON}Google 導航</a>
+        ${s.maps ? `<a class="see" href="${esc(s.maps)}" target="_blank" rel="noopener">在 Google 地圖看</a>` : ''}
+      </div>
+      ${s.credit ? `<p class="credit">照片：${esc(s.credit)}</p>` : ''}
+    </div>`;
+  cardEl.hidden = false; cardEl.scrollTop = 0;
+  app.classList.add('card-open');
+  if (fromList) { app.classList.remove('show-list'); map.invalidateSize(); }
+  const narrow = document.documentElement.classList.contains('m');
+  const z = Math.max(map.getZoom(), 15.5);
+  const pt = map.project([s.lat, s.lng], z);
+  const off = narrow ? L.point(0, cardEl.offsetHeight / 2 - 20) : L.point(-(cardEl.offsetWidth + 16) / 2, 0);
+  map.flyTo(map.unproject(pt.add(off), z), z, { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6 });
+  render();
+}
+function setPinOn(m, on) {
+  const el = m.getElement(), pin = el && el.querySelector('.pin');
+  if (pin) pin.classList.toggle('on', on);
+}
+function closeCard() {
+  cardEl.hidden = true; current = null; app.classList.remove('card-open');
+  markers.forEach(m => setPinOn(m, false));
+  render();
+}
+cardEl.addEventListener('click', async e => {
+  if (e.target.closest('.close')) return closeCard();
+  const f = e.target.closest('[data-fav]');
+  if (f) {
+    toggleFav(current);
+    const on = FAV.has(current);
+    f.setAttribute('aria-pressed', String(on)); f.innerHTML = (on ? '❤️' : '♡') + '<span>' + (on ? '已收藏' : '收藏') + '</span>';
+    return;
+  }
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const text = SHOPS.find(x => x.no === current).addr;
+  try { await navigator.clipboard.writeText(text); toast('已複製地址'); }
+  catch (err) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('已選取地址，請按複製'); }
+});
+map.on('click', () => { if (!cardEl.hidden) closeCard(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cardEl.hidden) closeCard(); });
+let toastTimer;
+function toast(t) { toastEl.textContent = t; toastEl.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1800); }
+
+// ── 旅遊必備（推薦連結）：只列有填網址的項目，一個都沒有就不顯示按鈕 ──
+const pickList = ((PICKS && PICKS.items) || []).filter(p => p && p.url && p.id !== 'line');
+
+// ── APP：匯率、常用語、找大支（APP設定.json；沒有就只有美食地圖） ──
+const LINKS = document.getElementById('links').dataset;
+function lineUrl(msg) { return LINKS.oa + encodeURIComponent(APP.line) + '/?' + encodeURIComponent(msg); }
+const LOGO = document.querySelector('.brand img').src;
+const vhead = (t, sub) => `<div class="vhead"><img src="${LOGO}" alt="超級大支" width="46" height="46"><div><h2>${esc(t)}</h2><small>${esc(sub)}</small></div><button class="mode-btn" type="button"></button></div>`;
+async function copyText(t, ok) {
+  try { await navigator.clipboard.writeText(t); toast(ok); }
+  catch (err) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(ok); } catch (e2) { toast('請手動複製：' + t); } ta.remove(); }
+}
+// 越南盾用「萬」：890萬1千、1000萬、2萬，1000 以下寫數字
+function fmtWan(n) {
+  n = Math.round(n);
+  if (n < 1000) return String(n);
+  let w = Math.floor(n / 10000), q = Math.round((n % 10000) / 1000);
+  if (q === 10) { w += 1; q = 0; }
+  return (w ? w.toLocaleString() + '萬' : '') + (q ? q + '千' : '');
+}
+if (APP) {
+  document.body.classList.add('has-tabs');
+  const tabbar = document.getElementById('tabbar');
+  tabbar.hidden = false;
+  const views = { rate: document.getElementById('v-rate'), talk: document.getElementById('v-talk'), act: document.getElementById('v-act'), contact: document.getElementById('v-contact') };
+  function showTab(t) {
+    tabbar.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === t)));
+    Object.keys(views).forEach(k => { views[k].hidden = k !== t; });
+    if (t === 'map') map.invalidateSize();
+    else views[t].scrollTop = 0;
+  }
+  tabbar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+  goTab = showTab;
+  // 打開先看匯率；店家連結（#s16、?s=16）會由 open() 切到美食
+  // APP設定.json 的 hideActivities 開著就沒有「活動」分頁
+  if (APP.hideActivities || !APP.activities) { tabbar.querySelector('[data-tab=act]').hidden = true; tabbar.style.gridTemplateColumns = 'repeat(4, 1fr)'; }
+  showTab('rate');
+
+  // 匯率
+  const R = APP.rates || {}, now = R.now || {}, fb = R.fallback || {};
+  const live = !!now.TWD;
+  const INTL = { TWD: now.TWD || fb.TWD, CNY: now.CNY || fb.CNY, USD: now.USD || fb.USD };
+  const intlName = now.mine ? '大支參考匯率' : '國際參考匯率';
+  const intlWhen = now.mine ? '' : (live && now.at ? '（' + now.at + ' 更新）' : '（內建，可能不是最新）');
+  const CUR = [['VND', '越南盾'], ['TWD', '台幣'], ['CNY', '人民幣'], ['USD', '美元']].filter(c => c[0] === 'VND' || INTL[c[0]]);
+  const FX = CUR.filter(c => c[0] !== 'VND');
+  const QUICK = { TWD: [100, 500, 1000, 3000], CNY: [50, 100, 500, 1000], USD: [10, 50, 100, 500], VND: [5, 10, 50, 100] };
+  const MINE = {};
+  FX.forEach(c => { const v = parseFloat(store.get('myRate_' + c[0])); if (v > 0) MINE[c[0]] = v; });
+  const rateOf = c => c === 'VND' ? 1 : (MINE[c] || INTL[c]);
+  let from = store.get('rateFrom') || 'VND'; if (!CUR.some(c => c[0] === from)) from = 'VND';
+  const rateEl = views.rate;
+  const num = v => parseFloat(String(v).replace(/[,，\s]/g, '')) || 0;
+  rateEl.innerHTML = `<div class="wrap">${vhead('超級大支旅遊', '胡志明吃喝玩樂，問大支')}
+    <div class="box"><div class="curs" id="curs"></div>
+      <label class="amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" aria-label="金額"><span id="unit"></span></label>
+      <div class="quick" id="quick"></div></div>
+    <div class="box res" id="res"></div>
+    <div class="box rates"><p class="rhead">匯率　<small>1 外幣＝幾越南盾</small></p>
+      ${FX.map(c => `<label class="rrow"><span>1 ${c[1]} ＝</span><input id="r-${c[0]}" data-r="${c[0]}" type="text" inputmode="decimal" autocomplete="off" placeholder="${INTL[c[0]]}" value="${MINE[c[0]] || ''}"><span>越南盾</span><em id="t-${c[0]}"></em></label>`).join('')}
+      <p class="tip">空白＝用<b>${intlName}</b>${intlWhen}；填了就用你自己的（例如換錢店的牌價），只存在這支手機。</p>
+      <button type="button" class="ghost" id="rClear">全部改回${intlName}</button></div>
+    <div class="box bill"><p class="rhead">🧾 加總分帳　<small>一筆一筆加，最後除以人數</small></p>
+      <div class="billin"><input id="billAmt" type="text" inputmode="decimal" autocomplete="off" aria-label="這筆金額"><span id="billUnit"></span><button type="button" id="billAdd">＋ 加入</button></div>
+      <div class="billlist" id="billList"></div>
+      <div class="ppl"><span>幾個人分</span><button type="button" data-ppl="-1" aria-label="少一人">−</button><b id="ppl"></b><button type="button" data-ppl="1" aria-label="多一人">＋</button></div>
+      <div class="res" id="billSum"></div>
+      <button type="button" class="ghost" id="billClear">清空這張帳</button></div>
+    <p class="tip">越南價格常寫 <b>50K</b>＝<b>5萬</b>＝50,000 越南盾。${esc(R.note || '')}</p></div>`;
+  const amtEl = document.getElementById('amt');
+  const unitOf = c => c === 'VND' ? '萬 越南盾' : CUR.find(x => x[0] === c)[1];
+  function vndOf() { const v = num(amtEl.value); return from === 'VND' ? v * 10000 : v * rateOf(from); }
+  function fmtCur(c, vnd) {
+    if (c === 'VND') return fmtWan(vnd) + ' <small>越南盾</small>';
+    return (vnd / rateOf(c)).toLocaleString(undefined, { maximumFractionDigits: c === 'TWD' ? 0 : c === 'CNY' ? 1 : 2 });
+  }
+  const srcOf = c => MINE[c] ? '自填 1:' + MINE[c] : '國際 1:' + INTL[c];
+  // 加總分帳：每筆存 { v 金額（越南盾以萬為單位）, c 幣別 }，合計用目前的匯率換算
+  let BILL = (function () { try { return JSON.parse(store.get('bill') || '{}'); } catch (e) { return {}; } })();
+  if (!Array.isArray(BILL.items)) BILL = { items: [], ppl: 2 };
+  if (!(BILL.ppl >= 1)) BILL.ppl = 2;
+  const billAmt = document.getElementById('billAmt');
+  const curName = c => CUR.find(x => x[0] === c)[1];
+  const itemVnd = it => it.c === 'VND' ? it.v * 10000 : it.v * rateOf(it.c);
+  const itemText = it => it.c === 'VND' ? fmtWan(it.v * 10000) + ' 越南盾' : it.v.toLocaleString() + ' ' + curName(it.c);
+  const twdText = vnd => (vnd / rateOf('TWD')).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' 台幣';
+  function saveBill() { store.set('bill', JSON.stringify(BILL)); }
+  function renderBill() {
+    document.getElementById('billUnit').textContent = unitOf(from);
+    billAmt.placeholder = from === 'VND' ? '例如 25（＝25萬）' : '這筆多少';
+    document.getElementById('ppl').textContent = BILL.ppl;
+    document.getElementById('billList').innerHTML = BILL.items.length
+      ? BILL.items.map((it, i) => `<div><span>第 ${i + 1} 筆</span><b>${itemText(it)}</b><button type="button" data-del="${i}" aria-label="刪掉這筆">×</button></div>`).join('')
+      : '<p class="tip">還沒有加任何一筆。</p>';
+    const total = BILL.items.reduce((a, it) => a + itemVnd(it), 0), each = total / BILL.ppl;
+    document.getElementById('billSum').innerHTML = total
+      ? `<div><span>合計</span><b class="vnd">${fmtWan(total)} <small>越南盾</small></b></div><div><span></span><b>${twdText(total)}</b></div>
+         <div><span>每人</span><b class="vnd">${fmtWan(each)} <small>越南盾</small></b></div><div><span></span><b>${twdText(each)}</b></div>`
+      : '';
+  }
+  function addBill() {
+    const v = num(billAmt.value) || num(amtEl.value);
+    if (!(v > 0)) { toast('先打這筆的金額'); billAmt.focus(); return; }
+    BILL.items.push({ v: v, c: from }); billAmt.value = ''; saveBill(); renderBill(); billAmt.focus();
+  }
+  document.getElementById('billAdd').addEventListener('click', addBill);
+  billAmt.addEventListener('keydown', e => { if (e.key === 'Enter') addBill(); });
+  function renderRate() {
+    renderBill();
+    document.getElementById('curs').innerHTML = CUR.map(c => `<button type="button" data-c="${c[0]}" aria-pressed="${c[0] === from}">${c[1]}</button>`).join('');
+    document.getElementById('unit').textContent = unitOf(from);
+    document.getElementById('quick').innerHTML = QUICK[from].map(q => `<button type="button" data-q="${q}">${q.toLocaleString()}${from === 'VND' ? '萬' : ''}</button>`).join('');
+    renderRes();
+  }
+  function renderRes() {
+    const vnd = vndOf();
+    document.getElementById('res').innerHTML = CUR.filter(c => c[0] !== from).map(c => {
+      const fx = c[0] === 'VND' ? from : c[0];
+      return `<div><span>${c[1]}<small class="src ${MINE[fx] ? 'mine' : ''}">${srcOf(fx)}</small></span><b class="${c[0] === 'VND' ? 'vnd' : ''}">${vnd ? fmtCur(c[0], vnd) : '—'}</b></div>`;
+    }).join('');
+    FX.forEach(c => { const t = document.getElementById('t-' + c[0]); t.textContent = MINE[c[0]] ? '自填' : '國際'; t.className = MINE[c[0]] ? 'mine' : ''; });
+  }
+  rateEl.addEventListener('click', e => {
+    const c = e.target.closest('[data-c]'), q = e.target.closest('[data-q]');
+    if (c) { from = c.dataset.c; store.set('rateFrom', from); amtEl.value = ''; renderRate(); amtEl.focus(); }
+    if (q) { amtEl.value = q.dataset.q; renderRes(); }
+    const d = e.target.closest('[data-del]'), p = e.target.closest('[data-ppl]');
+    if (d) { BILL.items.splice(+d.dataset.del, 1); saveBill(); renderBill(); }
+    if (p) { BILL.ppl = Math.max(1, BILL.ppl + +p.dataset.ppl); saveBill(); renderBill(); }
+    if (e.target.closest('#billClear')) { BILL.items = []; saveBill(); renderBill(); toast('已清空'); }
+    if (e.target.closest('#rClear')) { FX.forEach(x => { delete MINE[x[0]]; store.set('myRate_' + x[0], null); document.getElementById('r-' + x[0]).value = ''; }); renderRes(); renderBill(); toast('已改回' + intlName); }
+  });
+  rateEl.addEventListener('input', e => {
+    const r = e.target.closest('[data-r]');
+    if (r) { const v = num(r.value); if (v > 0) { MINE[r.dataset.r] = v; store.set('myRate_' + r.dataset.r, v); } else { delete MINE[r.dataset.r]; store.set('myRate_' + r.dataset.r, null); } }
+    renderRes();
+    if (e.target.closest('[data-r]')) renderBill();
+  });
+  renderRate();
+
+  // 常用語（點一下全螢幕大字給店員看）
+  const talkEl = views.talk, bigEl = document.getElementById('big');
+  const PH = [];
+  // 內容用 APP設定.json 的 talk（top 最常用、groups 分類）；沒有就用舊的 phrases
+  const TALK = APP.talk || { top: [], groups: APP.phrases || [] };
+  const phBtn = i => `<button class="phr" type="button" data-p="${i}"><b>${esc(PH[i].zh)}</b><i>${esc(PH[i].vi)}</i></button>`;
+  const phGroups = TALK.groups.map(g => ({ icon: g.icon || '', cat: g.cat, ids: g.items.map(p => PH.push(p) - 1) }));
+  const phTop = (TALK.top || []).map(z => PH.findIndex(p => p.zh === z)).filter(i => i >= 0);
+  talkEl.innerHTML = `<div class="wrap">${vhead('跟店家說', '點一下放大，直接給店員看')}
+    <input id="talkQ" type="search" placeholder="搜尋，例如：香菜、多少錢" autocomplete="off" aria-label="搜尋常用語">
+    <div class="phs" id="talkRes" hidden></div>
+    <div id="talkAll">${phTop.length ? `<p class="pcat">⭐ 最常用</p><div class="phs">${phTop.map(phBtn).join('')}</div>` : ''}
+      ${phGroups.map(g => `<details class="phg"><summary><span>${esc(g.icon)}</span><b>${esc(g.cat)}</b><small>${g.ids.length} 句</small></summary><div class="phs">${g.ids.map(phBtn).join('')}</div></details>`).join('')}</div>
+    <a class="ghost" href="${esc(lineUrl('【APP-常用語】大支你好，我想問一句越南話怎麼說：'))}" target="_blank" rel="noopener">不會說？傳 LINE 問大支</a></div>`;
+  const talkQ = document.getElementById('talkQ'), talkRes = document.getElementById('talkRes');
+  talkQ.addEventListener('input', () => {
+    const q = fold(talkQ.value.trim());
+    document.getElementById('talkAll').hidden = !!q; talkRes.hidden = !q;
+    if (!q) return;
+    const hit = PH.map((p, i) => i).filter(i => fold(PH[i].zh + ' ' + PH[i].vi).includes(q));
+    talkRes.innerHTML = hit.length ? hit.map(phBtn).join('') : '<p class="tip">找不到，換個字試試，或點下面問大支。</p>';
+  });
+  // 打開一類就收起其他類，標題捲到畫面上方
+  talkEl.querySelectorAll('.phg').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    talkEl.querySelectorAll('.phg').forEach(x => { if (x !== d) x.open = false; });
+    d.scrollIntoView({ block: 'nearest' });
+  }));
+  const viVoice = () => ('speechSynthesis' in window) ? speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)) : null;
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
+  talkEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const p = PH[+b.dataset.p];
+    bigEl.innerHTML = `<button class="x" type="button" aria-label="關閉">×</button><div class="in"><div class="bv">${esc(p.vi)}</div><div class="bz">${esc(p.zh)}${p.zy ? `<small>${esc(p.zy)}</small>` : ''}</div><button class="say" type="button"></button></div><div class="mark">超級大支旅遊</div>`;
+    bigEl.hidden = false; bigEl.dataset.vi = p.vi; needVoices(); sayLabel();
+  });
+  // 聲音：錄好的音檔（常用語音檔.json），打開常用語時在背景一次載入；沒有錄到的句子才用手機內建語音
+  const player = new Audio();
+  let VOICES = null, voiceState = '';
+  function needVoices() {
+    if (voiceState || !window.loadVoices) return;
+    voiceState = 'loading';
+    window.loadVoices(v => { try { VOICES = JSON.parse(v); voiceState = 'ok'; } catch (e) { voiceState = ''; } sayLabel(); }, () => { voiceState = 'fail'; sayLabel(); voiceState = ''; });
+  }
+  function sayLabel() {
+    const btn = bigEl.querySelector('.say'); if (!btn) return;
+    const has = VOICES && VOICES[bigEl.dataset.vi], wait = voiceState === 'loading';
+    btn.hidden = !has && !wait && !viVoice();
+    btn.disabled = wait && !has;
+    btn.textContent = wait && !has ? '聲音載入中…' : '🔊 唸給店員聽';
+  }
+  function sayIt(vi) {
+    if (VOICES && VOICES[vi]) {
+      player.src = 'data:audio/mpeg;base64,' + VOICES[vi];
+      const pr = player.play();
+      if (pr && pr.catch) pr.catch(() => toast('播不出來，請把手機音量打開再按一次'));
+      return;
+    }
+    if (!viVoice()) return;
+    const u = new SpeechSynthesisUtterance(vi); u.lang = 'vi-VN'; u.voice = viVoice(); u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  tabbar.addEventListener('click', e => { if (e.target.closest('[data-tab=talk]')) needVoices(); });
+  bigEl.addEventListener('click', e => {
+    if (e.target.closest('.say')) { sayIt(bigEl.dataset.vi); return; }
+    player.pause();
+    bigEl.hidden = true;
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bigEl.hidden) bigEl.hidden = true; });
+
+  // 找大支
+  const C = APP.contact || {};
+  const ACT = APP.activities || {};
+  const inTab = g => !/紓壓/.test(g.cat);
+  const actHtml = list => list.map(g => `<p class="pcat">${esc(g.cat)}</p><div class="mini">${g.items.map(v => `<div><b>${esc(v.title)}</b></div>`).join('')}</div>`).join('');
+  views.act.innerHTML = `<div class="wrap">${vhead('活動', ACT.sub || '')}${actHtml((ACT.groups || []).filter(inTab))}
+    <a class="goline" href="${esc(lineUrl('【APP-活動】大支你好，我想問活動：'))}" target="_blank" rel="noopener">傳 LINE 問大支</a></div>`;
+  const I = C.intro;
+  const introHtml = I ? `<div class="box intro"><b class="it">${esc(I.title)}</b><p class="if">${esc(I.feeTitle)}</p>${(I.fees || []).map(v => `<div class="fee"><span>${esc(v.name)}</span><span><b>${esc(v.twd)}</b><small>${esc(v.vnd)}</small></span></div>`).join('')}<p class="in2">${esc(I.note)}</p><div class="vids">${(I.videos || []).map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}</a>`).join('')}</div></div>` : '';
+  views.contact.innerHTML = `<div class="wrap">${vhead(C.title || '找大支', C.sub || '')}
+    <a class="goline" href="${esc(LINKS.add + encodeURIComponent(APP.line))}" target="_blank" rel="noopener">加 LINE 好友 ${esc(APP.line.replace(/^@s/, '@S'))}</a>
+    ${APP.wechat ? `<div class="box wx"><span>微信 WeChat　<b>${esc(APP.wechat)}</b></span><button type="button" id="wxCopy">複製</button></div>` : ''}
+    ${introHtml}
+    ${(C.links || []).map(v => `<a class="hlink" href="${esc(v.url)}" target="_blank" rel="noopener"><span>${esc(v.icon)}</span><span><b>${esc(v.title)}</b><small>${esc(v.desc || '')}</small></span><i>›</i></a>`).join('')}
+    ${I && I.hotel ? `<p class="tip">${esc(I.hotel)}</p>` : ''}
+    ${C.team ? `<details class="phg team"><summary><span>👥</span><b>${esc(C.team.title)}</b><small>${(C.team.items || []).length} 位</small></summary><div class="tms">${(C.team.items || []).map(v => `<div class="tm"><span>${esc(v.name)}<b>${esc(v.id)}</b></span><button type="button" data-copy="${esc(v.id)}">複製</button><a href="${esc(v.url)}" target="_blank" rel="noopener">加好友</a></div>`).join('')}</div></details>` : ''}
+    ${pickList.length ? `<details class="phg pickbox"><summary><span>🎒</span><b>${esc(PICKS.title || '旅遊必備')}</b><small>${pickList.length} 項</small></summary><div class="tms">${pickList.map(p => `<a class="pick" href="${esc(p.url)}" target="_blank" rel="noopener sponsored"><span class="ic">${esc(p.icon || '•')}</span><span><b>${esc(p.title)}</b><small>${esc(p.desc || '')}</small></span><span class="tag">${esc(p.tag || '')} ›</span></a>`).join('')}${PICKS.fine ? `<p class="tip">${esc(PICKS.fine)}</p>` : ''}</div></details>` : ''}
+  </div>`;
+  views.contact.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, '已複製 LINE ID，到 LINE 加好友'); });
+  const wx = document.getElementById('wxCopy');
+  if (wx) wx.addEventListener('click', () => copyText(APP.wechat, '已複製微信號，到微信加好友'));
+}
+
+window.addEventListener('layoutchange', () => {
+  if (!cardEl.hidden) closeCard(); else render();
+  map.invalidateSize();
+  const rows = filtered(); if (rows.length) map.fitBounds(L.latLngBounds(rows.map(s => [s.lat, s.lng])), { padding: [30, 30], maxZoom: 16, animate: false });
+});
+renderChips(); render(); window.modeLabels();
+if (SHOPS.length) fillMap(SHOPS, BASE);
+document.getElementById('splash').hidden = true;
+window.fillMapLater = function (m) { fillMap(JSON.parse(m.shops), JSON.parse(m.base), m.zones ? JSON.parse(m.zones) : null); if (START_NO) open(START_NO, false); };
+}
+
+// ── 從 Apps Script 後台讀：APP 設定先到先開（匯率、常用語），店家和底圖在背景讀，到了再畫地圖（離線時 sw.js 給上次的） ──
+const API = 'https://script.google.com/macros/s/AKfycbxzGPGR2moe4fB0RpG7xNWgGsjZpijobYekRGOVVj5aafmyS55SlgFG3HoBSHWwZnec/exec';
+const apiGet = function (q, text) { return fetch(API + '?' + q).then(function (r) { if (!r.ok) throw new Error(r.status); return text ? r.text() : r.json(); }); };
+window.loadVoices = function (ok, fail) { apiGet('voices=1', true).then(ok).catch(fail); };
+let START_NO = 0, MAP_DATA = null, STARTED = false, MAP_FAIL = false;
+function mapFail() { MAP_FAIL = true; document.getElementById('list').innerHTML = '<p class="empty">讀不到店家資料，請確認有網路後重新整理。</p>'; }
+START_NO = parseInt((location.hash.match(/^#s(\d+)$/) || location.search.match(/[?&]s=(\d+)/) || [])[1], 10) || 0;
+apiGet('lite=1')
+  .then(function (r) {
+    start([], [], r.picks ? JSON.parse(r.picks) : null, r.app ? JSON.parse(r.app) : null);
+    STARTED = true;
+    if (MAP_DATA) window.fillMapLater(MAP_DATA); else if (MAP_FAIL) mapFail();
+  })
+  .catch(function () { document.querySelector('#splash span').textContent = '讀不到資料，請確認有網路後重新整理。'; });
+apiGet('map=1')
+  .then(function (m) { if (STARTED) window.fillMapLater(m); else MAP_DATA = m; })
+  .catch(mapFail);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>

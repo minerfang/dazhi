@@ -1,0 +1,30 @@
+// 超級大支旅遊 離線快取（版本 202612090945，node 產生GitHub版.js 自動更新）
+const V = 'dazhi-202612090945';
+const SHELL = ['./', 'index.html', 'logo.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'dazhi-data').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // 後台資料：有上次的就先給（秒開），同時背景抓新的，下次打開就是新的
+  if (url.hostname === 'script.google.com') {
+    e.respondWith(caches.open('dazhi-data').then(c => c.match(req.url).then(hit => {
+      const net = fetch(req).then(r => { if (r.ok) c.put(req.url, r.clone()); return r; });
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      return net;
+    })));
+    return;
+  }
+  // 自己的網頁：先抓新的，沒網路才用快取
+  if (url.origin === location.origin) {
+    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); return r; }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
+    return;
+  }
+  // 地圖程式、字型、店家照片：用過就留著
+  if (/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|drive\.google\.com|googleusercontent\.com/.test(url.hostname)) {
+    e.respondWith(caches.open(V).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }))));
+  }
+});
