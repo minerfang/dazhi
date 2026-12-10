@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612100741">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612100752">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -236,62 +236,47 @@ body.has-tabs .app { height: calc(100% - var(--tabh)); }
 .rrow input { min-width: 0; width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 10px; font: 700 1rem var(--f-vi); font-variant-numeric: tabular-nums; }
 .rrow input::placeholder { color: var(--muted); font-weight: 500; }
 .rrow em { font-style: normal; font-size: .74rem; color: var(--muted); text-align: right; }
-/* 加總分帳：金色只給「每人多少」和「加入」；清單一行一筆、細線分隔 */
+/* 加總分帳（計算機版）：自己的數字鍵、不跳手機鍵盤；金色只給「每人」和「加入」 */
 .bill { gap: 12px; grid-template-columns: minmax(0, 1fr); }
-.bh { display: flex; align-items: center; gap: 8px; }
-.bh .bico { font-size: 1.15rem; }
-.bt { flex: 1; min-width: 0; height: 36px; border: 0; border-bottom: 1px dashed var(--line-strong); background: transparent; color: var(--ink); font: 700 1.05rem var(--f-body); padding: 0 2px; border-radius: 0; }
-.bt::placeholder { color: var(--muted); font-weight: 600; }
-.bt:focus { outline: none; border-bottom-color: var(--brand); }
-.blink { border: 0; background: none; color: var(--ink2); font: 600 .85rem var(--f-body); padding: 8px 4px; white-space: nowrap; cursor: pointer; }
-.bres { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 14px; border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(212, 168, 69, .35); }
-.bres.empty { background: var(--bg); border-color: var(--line); }
-.bmain { display: grid; gap: 2px; min-width: 0; }
-.bmain small { color: var(--ink2); font-size: .8rem; }
-.bmain b { font: 800 2rem/1.1 var(--f-vi); color: var(--brand); font-variant-numeric: tabular-nums; }
-.bres.empty .bmain b { color: var(--muted); }
-.bmain em { font-style: normal; color: var(--ink2); font-size: .85rem; font-variant-numeric: tabular-nums; }
-.bppl { display: flex; align-items: center; gap: 6px; }
-.bppl button, .bstep button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-size: 1.1rem; line-height: 1; }
-.bppl span { min-width: 3.2ch; text-align: center; color: var(--ink2); font-size: .78rem; }
-.bppl span b { display: block; font: 800 1.25rem/1.1 var(--f-vi); color: var(--ink); }
-.bsum { grid-column: 1 / -1; margin: 0; padding-top: 8px; border-top: 1px solid rgba(212, 168, 69, .2); color: var(--ink2); font-size: .85rem; font-variant-numeric: tabular-nums; }
-.bsum b { color: var(--ink); }
-.bnote { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .78rem; }
-.badd { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 8px; margin: 0; }
-.badd input, .bedit input { min-width: 0; width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); padding: 0 10px; font: 600 1rem var(--f-body); }
-.badd input::placeholder, .bedit input::placeholder { color: var(--muted); font-weight: 500; }
-.bamt { position: relative; display: block; min-width: 0; }
-.bamt input { padding-right: 40px; font-family: var(--f-vi); font-variant-numeric: tabular-nums; }
-.bamt span { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .8rem; pointer-events: none; }
-.badd button { height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
-.blist { display: grid; }
-.bi { border-bottom: 1px solid var(--line); }
-.bi:last-child { border-bottom: 0; }
-.bir { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 10px 2px; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
-.bir .bn { color: var(--ink2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bir .bn i { font-style: normal; margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink2); font-size: .72rem; font-weight: 600; }
-.bir b { font: 700 1.05rem var(--f-vi); font-variant-numeric: tabular-nums; text-align: right; }
-.bir small { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
-.bi.open .bn { color: var(--ink); }
-.bedit { display: grid; gap: 10px; padding: 0 2px 12px; }
-.bedit .r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-.bedit .r2 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--ink2); font-size: .85rem; }
-.bstep { display: flex; align-items: center; gap: 6px; }
-.bstep b { min-width: 2ch; text-align: center; font: 800 1.1rem var(--f-vi); color: var(--ink); }
-.bedit .acts { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.bedit .del { border: 0; background: none; color: #e58a7a; font-weight: 600; padding: 8px 2px; }
-.bedit .ok { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 18px; font-weight: 700; }
-.bempty { margin: 0; color: var(--muted); font-size: .85rem; text-align: center; padding: 4px 0; }
-.bfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; border-top: 1px solid var(--line); padding-top: 2px; }
-.bpast { width: 100%; }
-.bpast summary { cursor: pointer; padding: 8px 2px; color: var(--ink2); font-size: .85rem; font-weight: 600; list-style: none; }
-.bpast summary::-webkit-details-marker { display: none; }
-.bpast .h { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 8px; align-items: center; margin-top: 6px; }
-.bpast .o { text-align: left; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 12px; display: grid; gap: 2px; min-width: 0; }
-.bpast .o.cur { border-color: var(--brand); }
-.bpast .o small { color: var(--muted); font-size: .78rem; }
-.bpast .x { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--muted); }
+.khead { display: flex; align-items: center; justify-content: space-between; margin: 0; font-weight: 700; color: var(--ink); }
+.khead small { color: var(--muted); font-weight: 500; font-size: .8rem; }
+.kres { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 14px; border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(212, 168, 69, .35); }
+.kres.empty { background: var(--bg); border-color: var(--line); }
+.kres .klab { color: var(--ink2); font-size: .8rem; }
+.kres .kbig { font: 800 2.1rem/1.1 var(--f-vi); color: var(--brand); font-variant-numeric: tabular-nums; }
+.kres.empty .kbig { color: var(--muted); }
+.kres .ktwd { color: var(--ink2); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.kres .ksum { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 8px; border-top: 1px solid rgba(212, 168, 69, .2); color: var(--ink2); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.kres .ksum b { color: var(--ink); }
+.kppl { display: grid; justify-items: center; gap: 4px; }
+.kppl small { color: var(--ink2); font-size: .75rem; }
+.kppl div { display: flex; align-items: center; gap: 6px; }
+.kppl button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-size: 1.15rem; line-height: 1; }
+.kppl b { min-width: 2ch; text-align: center; font: 800 1.35rem var(--f-vi); color: var(--ink); }
+.ktape { display: grid; }
+.ktape p { margin: 0; color: var(--muted); font-size: .82rem; padding: 2px; }
+.krow { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); }
+.krow:last-child { border-bottom: 0; }
+.krow .kn { min-width: 0; text-align: left; border: 0; background: none; color: var(--ink2); font: 600 .95rem var(--f-body); padding: 8px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.krow .kn.auto { color: var(--muted); font-weight: 500; }
+.krow b { font: 700 1.05rem var(--f-vi); color: var(--ink); font-variant-numeric: tabular-nums; }
+.krow .kx { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--bg); color: var(--muted); font-size: .85rem; }
+.kentry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 54px; padding: 4px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); }
+.kentry input { min-width: 0; width: 100%; height: 40px; border: 0; border-bottom: 1px dashed var(--line-strong); background: transparent; color: var(--ink); font: 600 1rem var(--f-body); padding: 0 2px; border-radius: 0; }
+.kentry input::placeholder { color: var(--muted); font-weight: 500; }
+.kentry input:focus { outline: none; border-bottom-color: var(--brand); }
+.kamt { display: flex; align-items: baseline; gap: 4px; justify-content: flex-end; }
+.kamt b { font: 700 1.9rem/1.2 var(--f-vi); color: var(--ink); font-variant-numeric: tabular-nums; }
+.kamt b.ph { color: var(--muted); font-weight: 500; font-size: 1.05rem; }
+.kamt span { color: var(--muted); font-size: .9rem; }
+.kpad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.kpad button { height: 54px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font: 700 1.4rem var(--f-vi); }
+.kpad button:active { background: var(--line); }
+.kpad .kdel { font-size: 1.15rem; color: var(--ink2); }
+.kpad .kadd { grid-column: 4; grid-row: 2 / span 3; height: auto; border: 0; background: var(--accent); color: var(--accent-ink); font: 800 1.15rem var(--f-body); }
+.kpad .k0 { grid-column: 1 / span 2; }
+.kfoot { display: flex; justify-content: space-between; gap: 8px; }
+.kfoot button { border: 0; background: none; color: var(--ink2); font: 600 .85rem var(--f-body); padding: 6px 2px; }
 .rates .ghost, .bill .ghost { min-height: 38px; font-size: .85rem; font-weight: 500; }
 .tip b { color: var(--ink); }
 /* 常用語 */
@@ -1152,7 +1137,7 @@ if (APP) {
     return (vnd / rateOf(c)).toLocaleString(undefined, { maximumFractionDigits: c === 'TWD' ? 0 : c === 'CNY' ? 1 : 2 });
   }
   const srcOf = c => MINE[c] ? '自填 1:' + MINE[c] : '國際 1:' + INTL[c];
-  // 加總分帳：一張帳＝總人數＋一串項目（名稱、金額、幣別、幾人分），存在手機；開新帳時舊的收進「之前的帳」
+  // 加總分帳（計算機版）：按數字鍵＋「加入」，全部人平分；存在手機（bills 最後一張＝目前這張）
   let SEQ = Date.now();
   const nid = () => ++SEQ;
   const blankBill = ppl => ({ id: nid(), title: '', ppl: ppl >= 1 ? ppl : 2, items: [] });
@@ -1160,114 +1145,81 @@ if (APP) {
     try {
       const b = JSON.parse(store.get('bills') || 'null');
       if (Array.isArray(b)) return b.filter(x => x && Array.isArray(x.items)).map(x => {
-        x.items = x.items.filter(it => it && (it.v > 0 || it.n));
+        x.items = x.items.filter(it => it && it.v > 0);
         x.ppl = x.ppl >= 1 ? x.ppl : (x.items.length && x.items[0].ppl >= 1 ? x.items[0].ppl : 2);
-        x.items.forEach(it => { it.id = it.id || nid(); it.n = it.n || ''; it.ppl = it.ppl >= 1 ? it.ppl : x.ppl; if (it.own === undefined) it.own = it.ppl !== x.ppl; });
-        x.title = x.title || '';
+        x.items.forEach(it => { it.id = it.id || nid(); it.c = it.c || 'VND'; });
         return x;
       });
     } catch (e) {}
-    try { const o = JSON.parse(store.get('bill') || '{}'); if (Array.isArray(o.items) && o.items.length) { const p = o.ppl >= 1 ? o.ppl : 2; return [{ id: nid(), title: '', ppl: p, items: o.items.map(it => ({ id: nid(), n: '', v: it.v, c: it.c, ppl: p, own: false })) }]; } } catch (e) {}
     return [];
   })();
   let BILL = HIST.length ? HIST[HIST.length - 1] : blankBill(2);
-  let PASTOPEN = false, OPEN = null;
-  const curName = c => CUR.find(x => x[0] === c)[1];
+  let ENTRY = '';
   const itemVnd = it => (it.c === 'VND' ? it.v * 10000 : it.v * rateOf(it.c));
   const twdText = vnd => (vnd / rateOf('TWD')).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' 台幣';
   const billTotal = b => b.items.reduce((a, it) => a + itemVnd(it), 0);
-  const pplOf = (b, it) => (it.own ? it.ppl : b.ppl);
-  const shareOf = (b, it) => itemVnd(it) / pplOf(b, it);
-  const perHead = b => b.items.reduce((a, it) => a + shareOf(b, it), 0);
-  const hasData = b => !!(b.title || b.items.length);
-  const amtText = it => (it.c === 'VND' ? fmtWan(it.v * 10000) : it.v.toLocaleString() + ' ' + curName(it.c));
-  const unitShort = c => (c === 'VND' ? '萬' : curName(c));
-  const pad2 = n => (n < 10 ? '0' : '') + n;
-  const dateText = id => { const d = new Date(id); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+  const amtText = it => (it.c === 'VND' ? fmtWan(it.v * 10000) : it.v.toLocaleString() + ' ' + CUR.find(x => x[0] === it.c)[1]);
   function saveBill() {
-    if (hasData(BILL) && HIST.indexOf(BILL) < 0) HIST.push(BILL);
+    if (BILL.items.length && HIST.indexOf(BILL) < 0) HIST.push(BILL);
     HIST = HIST.slice(-40);
     store.set('bills', JSON.stringify(HIST));
   }
-  function resHtml(b) {
-    const t = billTotal(b), own = b.items.filter(it => it.own).length;
-    return `<div class="bmain"><small>${own ? '每人（全部都有分的人）' : '每人'}</small><b>${t ? fmtWan(perHead(b)) : '—'}</b><em>${t ? '越南盾 ≈ ' + twdText(perHead(b)) : '記下第一筆就會算'}</em></div>
-      <div class="bppl"><button type="button" data-bppl="-1" aria-label="少一人">−</button><span><b>${b.ppl}</b>人</span><button type="button" data-bppl="1" aria-label="多一人">＋</button></div>
-      ${t ? `<p class="bsum">合計 <b>${fmtWan(t)}</b> 越南盾 ≈ ${twdText(t)}　·　${b.items.length} 筆</p>` : ''}
-      ${own ? `<p class="bnote">有 ${own} 筆不是全部人分，沒分到的人看各筆的「每人」。</p>` : ''}`;
+  function resHtml() {
+    const t = billTotal(BILL), each = t / BILL.ppl;
+    return `<div><div class="klab">每人要付</div><div class="kbig">${t ? fmtWan(each) : '—'}</div><div class="ktwd">${t ? '越南盾 ≈ ' + twdText(each) : '按下面的數字開始'}</div></div>
+      <div class="kppl"><small>幾個人分</small><div><button type="button" data-kppl="-1" aria-label="少一人">−</button><b>${BILL.ppl}</b><button type="button" data-kppl="1" aria-label="多一人">＋</button></div></div>
+      ${t ? `<p class="ksum">合計 <b>${fmtWan(t)}</b> 越南盾 ≈ ${twdText(t)}　·　${BILL.items.length} 筆</p>` : ''}`;
   }
-  function rowTop(b, it, i) {
-    return `<span class="bn">${esc(it.n) || '第 ' + (i + 1) + ' 筆'}${it.own ? '<i>' + it.ppl + '人分</i>' : ''}</span><b>${amtText(it)}</b><small>每人 ${fmtWan(shareOf(b, it))}</small>`;
+  const nameOf = (it, i) => it.n || '第 ' + (i + 1) + ' 項';
+  function tapeHtml() {
+    return BILL.items.length ? BILL.items.map((it, i) => `<div class="krow"><button type="button" class="kn ${it.n ? '' : 'auto'}" data-kren="${it.id}" aria-label="改名字">${esc(nameOf(it, i))}</button><b>${amtText(it)}</b><button type="button" class="kx" data-kdel="${it.id}" aria-label="刪掉這項">×</button></div>`).join('') : '<p>例：按 2 5 再按「加入」＝記一筆 25萬；項目可以不寫</p>';
   }
-  function rowHtml(b, it, i) {
-    const open = OPEN === it.id;
-    return `<div class="bi ${open ? 'open' : ''}" data-iid="${it.id}"><button type="button" class="bir" data-tog>${rowTop(b, it, i)}</button>${open ? `<div class="bedit">
-      <div class="r"><input data-f="iname" type="text" maxlength="30" autocomplete="off" placeholder="項目" value="${esc(it.n)}" aria-label="項目"><label class="bamt"><input data-f="iamt" type="text" inputmode="decimal" autocomplete="off" placeholder="金額" value="${it.v}" aria-label="金額"><span>${unitShort(it.c)}</span></label></div>
-      <div class="r2">這筆分給<div class="bstep"><button type="button" data-ippl="-1" aria-label="少一人">−</button><b>${pplOf(b, it)}</b><button type="button" data-ippl="1" aria-label="多一人">＋</button></div>人${it.own ? '<button type="button" class="blink" data-ireset>跟大家一樣</button>' : ''}</div>
-      <div class="acts"><button type="button" class="del" data-idel>刪掉這筆</button><button type="button" class="ok" data-tog>完成</button></div></div>` : ''}</div>`;
-  }
+  function entryHtml() { return ENTRY ? `<b>${ENTRY}</b><span>萬</span>` : '<b class="ph">金額（萬）</b>'; }
   function renderBill() {
-    const b = BILL, past = HIST.slice().reverse();
-    document.getElementById('bills').innerHTML = `<div class="bh"><span class="bico">🧾</span><input class="bt" data-f="title" type="text" maxlength="30" autocomplete="off" placeholder="加總分帳（點這裡取名）" value="${esc(b.title)}" aria-label="這張帳的名字"><button type="button" class="blink" id="billNew">＋ 新帳</button></div>
-      <div class="bres ${billTotal(b) ? '' : 'empty'}" id="bres">${resHtml(b)}</div>
-      <form class="badd" id="billAdd" autocomplete="off"><input name="n" type="text" maxlength="30" placeholder="項目（可不填）" aria-label="項目" enterkeyhint="next"><label class="bamt"><input name="v" type="text" inputmode="decimal" placeholder="金額" aria-label="金額" enterkeyhint="done"><span>${unitShort(from)}</span></label><button type="submit">加入</button></form>
-      ${b.items.length ? `<div class="blist">${b.items.map((it, i) => rowHtml(b, it, i)).join('')}</div>` : '<p class="bempty">一筆一筆記下來，點一筆可以改或刪。</p>'}
-      <div class="bfoot">${b.items.length ? '<button type="button" class="blink" id="billCopy">📋 複製結果（貼到群組）</button>' : ''}
-      <details class="bpast" ${PASTOPEN ? 'open' : ''}><summary>📂 之前的帳（${past.length}）</summary>${past.length ? past.map(h => `<div class="h"><button type="button" class="o ${h === BILL ? 'cur' : ''}" data-open="${h.id}"><b>${esc(h.title) || '沒取名的帳'}</b><small>${dateText(h.id)}　${h.items.length} 筆　合計 ${billTotal(h) ? fmtWan(billTotal(h)) + ' 越南盾' : '—'}</small></button><button type="button" class="x" data-hdel="${h.id}" aria-label="刪掉這張帳">×</button></div>`).join('') : '<p class="bempty">還沒有存過的帳。</p>'}</details></div>`;
+    const t = billTotal(BILL);
+    document.getElementById('bills').innerHTML = `<p class="khead">🧾 加總分帳 <small>全部人平分</small></p>
+      <div class="kres ${t ? '' : 'empty'}" id="kres">${resHtml()}</div>
+      <div class="ktape" id="ktape">${tapeHtml()}</div>
+      <div class="kentry"><input id="kname" type="text" maxlength="20" autocomplete="off" placeholder="項目（選填）" aria-label="項目（選填）" enterkeyhint="done"><div class="kamt" id="kentry">${entryHtml()}</div></div>
+      <div class="kpad">${['7', '8', '9'].map(k => '<button type="button" data-k="' + k + '">' + k + '</button>').join('')}<button type="button" class="kdel" data-k="back" aria-label="刪一個字">⌫</button>${['4', '5', '6', '1', '2', '3'].map(k => '<button type="button" data-k="' + k + '">' + k + '</button>').join('')}<button type="button" class="k0" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" class="kadd" data-k="add">加入</button></div>
+      <div class="kfoot"><button type="button" id="billCopy">📋 複製結果</button><button type="button" id="billNew">↺ 重新開始</button></div>`;
   }
-  function liveRefresh(it) {
-    const r = document.getElementById('bres'); r.className = 'bres ' + (billTotal(BILL) ? '' : 'empty'); r.innerHTML = resHtml(BILL);
-    const row = document.querySelector('.bi[data-iid="' + it.id + '"] .bir'); if (row) row.innerHTML = rowTop(BILL, it, BILL.items.indexOf(it));
+  function refreshAll() {
+    const r = document.getElementById('kres'); r.className = 'kres ' + (billTotal(BILL) ? '' : 'empty'); r.innerHTML = resHtml();
+    document.getElementById('ktape').innerHTML = tapeHtml();
+    document.getElementById('kentry').innerHTML = entryHtml();
   }
-  function billText(b) {
-    const d = new Date(b.id), t = billTotal(b);
-    const lines = ['🧾 ' + (b.title || '加總分帳') + '（' + (d.getMonth() + 1) + '/' + d.getDate() + '）'];
-    b.items.forEach((it, i) => lines.push((it.n || '第 ' + (i + 1) + ' 筆') + '　' + amtText(it) + (it.own ? '（' + it.ppl + '人分，每人 ' + fmtWan(shareOf(b, it)) + '）' : '')));
-    lines.push('——');
-    lines.push('合計 ' + fmtWan(t) + ' 越南盾 ≈ ' + twdText(t));
-    lines.push('每人 ' + fmtWan(perHead(b)) + ' 越南盾 ≈ ' + twdText(perHead(b)) + '（' + b.ppl + ' 人）');
-    return lines.join('\n');
+  function billText() {
+    const d = new Date(), t = billTotal(BILL);
+    return ['🧾 加總分帳（' + (d.getMonth() + 1) + '/' + d.getDate() + '）', BILL.items.map((it, i) => nameOf(it, i) + '　' + amtText(it)).join('\n'), '——', '合計 ' + fmtWan(t) + ' 越南盾 ≈ ' + twdText(t), BILL.ppl + ' 人平分，每人 ' + fmtWan(t / BILL.ppl) + ' 越南盾 ≈ ' + twdText(t / BILL.ppl)].join('\n');
   }
   const billEl = document.getElementById('bills');
-  const itemOf = el => { const r = el.closest('.bi'); return r ? BILL.items.find(x => String(x.id) === r.dataset.iid) : null; };
-  billEl.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('bpast')) PASTOPEN = e.target.open; }, true);
-  billEl.addEventListener('submit', e => {
-    e.preventDefault();
-    const f = e.target, v = num(f.v.value);
-    if (!(v > 0)) { f.v.focus(); if (f.v.value) toast('金額要填數字'); return; }
-    BILL.items.push({ id: nid(), n: f.n.value.trim(), v: v, c: from, ppl: BILL.ppl, own: false });
-    OPEN = null; saveBill(); renderBill();
-    document.querySelector('#billAdd [name="n"]').focus();
-  });
-  billEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.matches('#billAdd [name="n"]') && !num(document.querySelector('#billAdd [name="v"]').value)) { e.preventDefault(); document.querySelector('#billAdd [name="v"]').focus(); }
-    if (e.key === 'Enter' && e.target.matches('.bedit input')) { e.preventDefault(); OPEN = null; renderBill(); }
-  });
+  billEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kname') { e.preventDefault(); e.target.blur(); } });
   billEl.addEventListener('click', e => {
-    const t = e.target;
-    const bp = t.closest('[data-bppl]');
-    if (bp) { BILL.ppl = Math.max(1, BILL.ppl + +bp.dataset.bppl); BILL.items.forEach(it => { if (!it.own) it.ppl = BILL.ppl; else if (it.ppl === BILL.ppl) it.own = false; }); saveBill(); renderBill(); return; }
-    const it = itemOf(t);
-    if (it && t.closest('[data-tog]')) { OPEN = OPEN === it.id ? null : it.id; renderBill(); return; }
-    if (it && t.closest('[data-ippl]')) { it.ppl = Math.max(1, pplOf(BILL, it) + +t.closest('[data-ippl]').dataset.ippl); it.own = it.ppl !== BILL.ppl; saveBill(); renderBill(); return; }
-    if (it && t.closest('[data-ireset]')) { it.own = false; it.ppl = BILL.ppl; saveBill(); renderBill(); return; }
-    if (it && t.closest('[data-idel]')) { BILL.items = BILL.items.filter(x => x !== it); OPEN = null; saveBill(); renderBill(); toast('已刪掉'); return; }
-    if (t.closest('#billCopy')) { copyText(billText(BILL), '已複製，可以貼到 LINE 群組'); return; }
-    if (t.closest('#billNew')) {
-      if (!hasData(BILL)) { toast('這張還是空的，直接記就好'); return; }
-      saveBill(); BILL = blankBill(BILL.ppl); OPEN = null; renderBill(); toast('開好新的一張，舊的在「之前的帳」');
-      document.querySelector('#billAdd [name="n"]').focus(); return;
+    const t = e.target, k = t.closest('[data-k]');
+    if (k) {
+      const v = k.dataset.k;
+      if (v === 'back') ENTRY = ENTRY.slice(0, -1);
+      else if (v === 'add') {
+        const n = parseFloat(ENTRY);
+        if (!(n > 0)) { toast('先按金額，再按加入'); return; }
+        const ne = document.getElementById('kname'); BILL.items.push({ id: nid(), n: ne.value.trim(), v: n, c: 'VND' }); ENTRY = ''; ne.value = ''; ne.blur(); saveBill();
+      } else if (v === '.') { if (ENTRY.indexOf('.') < 0) ENTRY = (ENTRY || '0') + '.'; }
+      else if (ENTRY.length < 7) ENTRY = (ENTRY === '0' ? '' : ENTRY) + v;
+      refreshAll(); return;
     }
-    const ho = t.closest('[data-open]'), hd = t.closest('[data-hdel]');
-    if (ho) { const h = HIST.find(x => String(x.id) === ho.dataset.open); if (h) { saveBill(); BILL = h; OPEN = null; renderBill(); toast('已打開，可以接著記'); billEl.scrollIntoView({ block: 'start' }); } return; }
-    if (hd) { if (!confirm('刪掉這張帳？')) return; const h = HIST.find(x => String(x.id) === hd.dataset.hdel); HIST = HIST.filter(x => x !== h); if (h === BILL) BILL = blankBill(BILL.ppl); saveBill(); renderBill(); }
-  });
-  billEl.addEventListener('input', e => {
-    const t = e.target;
-    if (t.matches('[data-f="title"]')) { BILL.title = t.value.trim(); saveBill(); return; }
-    const it = itemOf(t); if (!it) return;
-    if (t.matches('[data-f="iname"]')) { it.n = t.value.trim(); saveBill(); liveRefresh(it); }
-    if (t.matches('[data-f="iamt"]')) { const v = num(t.value); if (v > 0) { it.v = v; saveBill(); liveRefresh(it); } }
+    const p = t.closest('[data-kppl]');
+    if (p) { BILL.ppl = Math.max(1, BILL.ppl + +p.dataset.kppl); saveBill(); refreshAll(); return; }
+    const rn = t.closest('[data-kren]');
+    if (rn) { const it = BILL.items.find(x => String(x.id) === rn.dataset.kren); if (!it) return; const nv = prompt('這項叫什麼？（留空＝自動編號）', it.n || ''); if (nv === null) return; it.n = nv.trim().slice(0, 20); saveBill(); refreshAll(); return; }
+    const d = t.closest('[data-kdel]');
+    if (d) { BILL.items = BILL.items.filter(x => String(x.id) !== d.dataset.kdel); saveBill(); refreshAll(); return; }
+    if (t.closest('#billCopy')) { if (!BILL.items.length) { toast('還沒有記任何一筆'); return; } copyText(billText(), '已複製，可以貼到 LINE 群組'); return; }
+    if (t.closest('#billNew')) {
+      if (!BILL.items.length && !ENTRY) return;
+      if (BILL.items.length && !confirm('清掉這張，重新開始？')) return;
+      saveBill(); BILL = blankBill(BILL.ppl); ENTRY = ''; renderBill(); toast('重新開始');
+    }
   });
   function renderRate() {
     renderBill();
