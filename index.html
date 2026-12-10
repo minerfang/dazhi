@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612091601">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612100240">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -300,6 +300,8 @@ body.has-tabs .app { height: calc(100% - var(--tabh)); }
 .pickbox .pick { background: var(--card); min-height: 64px; }
 .phg.pickbox { border-color: var(--brand); background: var(--accent-soft); }
 .pickbox summary b { color: var(--brand); }
+.pgrp { margin: 8px 2px 0; font-size: .85rem; font-weight: 700; color: var(--ink2); letter-spacing: .06em; }
+.pgrp:first-child { margin-top: 2px; }
 .pickbox .tms { display: grid; gap: 8px; padding: 0 10px 12px; }
 .team .tms { padding: 0 14px 12px; }
 .splash { position: fixed; inset: 0; z-index: 2000; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--bg); color: var(--muted); }
@@ -1074,6 +1076,9 @@ function toast(t) { toastEl.textContent = t; toastEl.hidden = false; clearTimeou
 
 // ── 旅遊必備（推薦連結）：只列有填網址的項目，一個都沒有就不顯示按鈕 ──
 const pickList = ((PICKS && PICKS.items) || []).filter(p => p && p.url && p.id !== 'line');
+const pickHtml = p => `<a class="pick" href="${esc(p.url)}" target="_blank" rel="noopener sponsored"><span class="ic">${esc(p.icon || '•')}</span><span><b>${esc(p.title)}</b><small>${esc(p.desc || '')}</small></span><span class="tag">${esc(p.tag || '')} ›</span></a>`;
+const pickGroups = [];
+pickList.forEach(p => { const n = p.group || ''; let g = pickGroups.find(x => x.name === n); if (!g) { g = { name: n, list: [] }; pickGroups.push(g); } g.list.push(p); });
 
 // ── APP：匯率、常用語、找大支（APP設定.json；沒有就只有美食地圖） ──
 const LINKS = document.getElementById('links').dataset;
@@ -1322,7 +1327,7 @@ if (APP) {
     ${(C.links || []).map(v => `<a class="hlink" href="${esc(v.url)}" target="_blank" rel="noopener"><span>${esc(v.icon)}</span><span><b>${esc(v.title)}</b><small>${esc(v.desc || '')}</small></span><i>›</i></a>`).join('')}
     ${I && I.hotel ? `<p class="tip">${esc(I.hotel)}</p>` : ''}
     ${C.team ? `<details class="phg team"><summary><span>👥</span><b>${esc(C.team.title)}</b><small>${(C.team.items || []).length} 位</small></summary><div class="tms">${(C.team.items || []).map(v => `<div class="tm"><span>${esc(v.name)}<b>${esc(v.id)}</b></span><button type="button" data-copy="${esc(v.id)}">複製</button><a href="${esc(v.url)}" target="_blank" rel="noopener">加好友</a></div>`).join('')}</div></details>` : ''}
-    ${pickList.length ? `<details class="phg pickbox"><summary><span>🎒</span><b>${esc(PICKS.title || '旅遊必備')}</b><small>${pickList.length} 項</small></summary><div class="tms">${pickList.map(p => `<a class="pick" href="${esc(p.url)}" target="_blank" rel="noopener sponsored"><span class="ic">${esc(p.icon || '•')}</span><span><b>${esc(p.title)}</b><small>${esc(p.desc || '')}</small></span><span class="tag">${esc(p.tag || '')} ›</span></a>`).join('')}${PICKS.fine ? `<p class="tip">${esc(PICKS.fine)}</p>` : ''}</div></details>` : ''}
+    ${pickList.length ? `<details class="phg pickbox"><summary><span>🎒</span><b>${esc(PICKS.title || '旅遊必備')}</b><small>${pickList.length} 項</small></summary><div class="tms">${pickGroups.map(g => `${g.name ? `<p class="pgrp">${esc(g.name)}</p>` : ''}${g.list.map(pickHtml).join('')}`).join('')}${PICKS.fine ? `<p class="tip">${esc(PICKS.fine)}</p>` : ''}</div></details>` : ''}
     <a class="goline" href="${esc(LINKS.add + encodeURIComponent(APP.line))}" target="_blank" rel="noopener">加 LINE 好友 ${esc(APP.line.replace(/^@s/, '@S'))}</a>
     ${APP.wechat ? `<div class="box wx"><span>微信 WeChat　<b>${esc(APP.wechat)}</b></span><button type="button" id="wxCopy">複製</button></div>` : ''}
     <div class="socials">${SOCIALS.map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener"><span>${v.icon}</span><b>${esc(v.name)}</b></a>`).join('')}</div>
@@ -1331,6 +1336,49 @@ if (APP) {
   const wx = document.getElementById('wxCopy');
   if (wx) wx.addEventListener('click', () => copyText(APP.wechat, '已複製微信號，到微信加好友'));
 }
+
+// 使用統計：APP設定.json 的 analytics 填 goatcounter（網站代碼）和／或 ga4（G- 開頭的 ID）才會啟用，只記次數、不記個人資料
+(function () {
+  const A = (APP && APP.analytics) || {};
+  const code = A.goatcounter, ga = A.ga4;
+  if (!code && !ga) return;
+  const S = String.fromCharCode(47, 47);
+  if (code) {
+    const sc = document.createElement('script');
+    sc.async = true;
+    sc.dataset.goatcounter = 'https:' + S + code + '.goatcounter.com/count';
+    sc.src = 'https:' + S + 'gc.zgo.at/count.js';
+    document.head.appendChild(sc);
+  }
+  if (ga) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', ga);
+    const gs = document.createElement('script');
+    gs.async = true;
+    gs.src = 'https:' + S + 'www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga);
+    document.head.appendChild(gs);
+  }
+  const txt = el => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  function ev(name) {
+    try { if (code && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'event/' + name, title: name, event: true }); } catch (err) {}
+    try { if (ga && window.gtag) window.gtag('event', 'click', { item: name }); } catch (err) {}
+  }
+  document.addEventListener('click', e => {
+    const t = e.target;
+    let el;
+    if ((el = t.closest('#tabbar button'))) return ev('分頁/' + el.dataset.tab);
+    if ((el = t.closest('a.goline'))) return ev(/oaMessage/.test(el.href) ? 'LINE/傳訊息問大支' : 'LINE/加好友');
+    if ((el = t.closest('#wxCopy'))) return ev('微信/複製');
+    if ((el = t.closest('.socials a'))) return ev('社群/' + txt(el));
+    if ((el = t.closest('.hlink'))) return ev('找大支/' + txt(el.querySelector('b') || el));
+    if ((el = t.closest('.pickbox a'))) return ev('旅遊必備/' + txt(el));
+    if ((el = t.closest('.tm a, .tm button'))) return ev('LINE/同事');
+    if ((el = t.closest('.actions a'))) return ev('店家/' + txt(el));
+    if ((el = t.closest('.addr button'))) return ev('店家/複製地址');
+  }, true);
+})();
 
 window.addEventListener('layoutchange', () => {
   if (!cardEl.hidden) closeCard(); else render();
