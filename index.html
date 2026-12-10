@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612101331">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612101336">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -381,7 +381,13 @@ button { touch-action: manipulation; }
 :where(html.m) .app:not(.show-list) .list { display: none; }
 :where(html.m) .item { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 :where(html.m) .count { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
-:where(html.m) .toggle { display: flex; position: fixed; left: 50%; translate: -50% 0; bottom: calc(18px + var(--tabh, env(safe-area-inset-bottom, 0px))); z-index: 600; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
+.fabs { display: contents; }
+.nearfab { display: none; }
+:where(html.m) .fabs { display: flex; gap: 8px; position: fixed; left: 50%; translate: -50% 0; bottom: calc(18px + var(--tabh, env(safe-area-inset-bottom, 0px))); z-index: 600; }
+:where(html.m) .nearfab { display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(212, 168, 69, .55); background: var(--card); color: var(--brand); font-weight: 700; white-space: nowrap; box-shadow: var(--shadow); }
+:where(html.m) .nearfab[aria-pressed="true"] { background: var(--accent-soft); }
+:where(html.m) .app.show-list .nearfab, :where(html.m) .app.card-open .nearfab { display: none; }
+:where(html.m) .toggle { display: flex; white-space: nowrap; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
 :where(html.m) .toggle svg { width: 18px; height: 18px; }
 :where(html.m) .card { top: auto; right: 0; left: 0; bottom: 0; width: auto; max-height: 72%; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 :where(html.m) .card .body { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
@@ -459,7 +465,7 @@ html.shrink .card { width: 320px; }
     <article class="card" id="card" hidden></article>
     <div class="toast" id="toast" hidden></div>
   </main>
-  <button class="toggle" id="toggle" type="button"></button>
+  <div class="fabs"><button class="toggle" id="toggle" type="button"></button><button class="nearfab" id="nearfab" type="button" aria-pressed="false">📍 離我最近</button></div>
 </div>
 <div class="splash" id="splash"><b>超級大支旅遊</b><span>載入中…</span></div>
 <section class="view" id="v-rate" hidden></section>
@@ -970,6 +976,7 @@ function render() {
       <span class="m"><span class="dot">${s.no}</span>${s.rating ? `<span class="star">${s.rating.toFixed(1)}</span>` : ''}<span>${esc(s.distShort)}</span>${me ? `<span>${distText(s)}</span>` : ''}</span>${openState(s) ? `<span class="hr">${openState(s).text}</span>` : ''}</span>
     </button>`).join('') : !mapReady ? '<p class="empty">載入店家中…</p>' : (dist && !qEl.value.trim() ? '<p class="empty">這一區目前沒有，按上面「📍 全部區」看其他地方。</p>' : cat === FAV_KEY && !qEl.value.trim() ? '<p class="empty">還沒有收藏。打開店家，按店名旁的 ♡ 就能收藏。</p>' : '<p class="empty">' + (cat.startsWith('g:') && !qEl.value.trim() ? '這一類大支還在整理，想知道直接點下面「找大支」問 😊' : '找不到符合的地點，換個關鍵字或類別試試。') + '</p>'));
   updateZones(rows);
+  const nf = document.getElementById('nearfab'); nf.textContent = locating ? '定位中…' : '📍 離我最近'; nf.setAttribute('aria-pressed', String(sort === 'near'));
   toggleEl.innerHTML = app.classList.contains('show-list')
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>看地圖'
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>${mapReady ? `列表 ${rows.length} 個` : '載入店家中…'}`;
@@ -998,6 +1005,12 @@ qEl.addEventListener('input', render);
 listEl.addEventListener('click', e => {
   const k = e.target.closest('[data-sort]'); if (k) { setSort(k.dataset.sort); return; }
   const b = e.target.closest('.item'); if (b) open(+b.dataset.no, true);
+});
+document.getElementById('nearfab').addEventListener('click', () => {
+  // 地圖上的「離我最近」：定位後打開列表，最近的排最上面（已經是最近排序就直接打開列表）
+  if (!cardEl.hidden) closeCard();
+  app.classList.add('show-list');
+  if (sort === 'near' && me) { render(); listEl.scrollTop = 0; } else setSort('near');
 });
 toggleEl.addEventListener('click', () => { app.classList.toggle('show-list'); render(); if (!app.classList.contains('show-list')) map.invalidateSize(); });
 
