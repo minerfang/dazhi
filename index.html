@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612101336">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612101341">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -383,7 +383,7 @@ button { touch-action: manipulation; }
 :where(html.m) .count { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
 .fabs { display: contents; }
 .nearfab { display: none; }
-:where(html.m) .fabs { display: flex; gap: 8px; position: fixed; left: 50%; translate: -50% 0; bottom: calc(18px + var(--tabh, env(safe-area-inset-bottom, 0px))); z-index: 600; }
+:where(html.m) .fabs { display: flex; gap: 8px; position: fixed; left: 50%; translate: -50% 0; bottom: calc(18px + var(--tabh, env(safe-area-inset-bottom, 0px))); z-index: 1050; }
 :where(html.m) .nearfab { display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(212, 168, 69, .55); background: var(--card); color: var(--brand); font-weight: 700; white-space: nowrap; box-shadow: var(--shadow); }
 :where(html.m) .nearfab[aria-pressed="true"] { background: var(--accent-soft); }
 :where(html.m) .app.show-list .nearfab, :where(html.m) .app.card-open .nearfab { display: none; }
@@ -396,6 +396,9 @@ button { touch-action: manipulation; }
 :where(html.m) .leaflet-control-zoom { display: none; }
 :where(html.m) .app.card-open .toggle { display: none; }
 :where(html.m) .leaflet-bottom .leaflet-control-attribution { margin-bottom: calc(env(safe-area-inset-bottom, 0px)); }
+/* 手機：版權字移到地圖右上角，不要蓋住下方「列表／離我最近」按鈕 */
+:where(html.m) .leaflet-bottom.leaflet-right { bottom: auto; top: 0; }
+:where(html.m) .leaflet-bottom .leaflet-control-attribution { margin: 0; font-size: 10px; }
 /* 切換按鈕；html.frame＝電腦上看手機版（置中一條）；html.shrink＝手機上看網頁版（整頁縮小）。body 有 transform，裡面的 fixed 會跟著 body */
 .srow { display: flex; gap: 8px; align-items: center; }
 .srow .search { flex: 1; min-width: 0; }
