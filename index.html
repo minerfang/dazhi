@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612100813">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612101331">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -236,58 +236,51 @@ body.has-tabs .app { height: calc(100% - var(--tabh)); }
 .rrow input { min-width: 0; width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 10px; font: 700 1rem var(--f-vi); font-variant-numeric: tabular-nums; }
 .rrow input::placeholder { color: var(--muted); font-weight: 500; }
 .rrow em { font-style: normal; font-size: .74rem; color: var(--muted); text-align: right; }
-/* 加總分帳（計算機版）：自己的數字鍵、不跳手機鍵盤；金色只給「每人」和「加入」 */
+/* 加總分帳（表單版）：項目／金額／幾人 → 確認 → 收到下面折疊；金色只給「確認」和「每人」 */
+button { touch-action: manipulation; }
 .bill { gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.bill button, .bill input { touch-action: manipulation; }
 .khead { display: flex; align-items: center; justify-content: space-between; margin: 0; font-weight: 700; color: var(--ink); }
 .khead small { color: var(--muted); font-weight: 500; font-size: .8rem; }
-.kres { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 14px; border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(212, 168, 69, .35); }
-.kres.empty { background: var(--bg); border-color: var(--line); }
-.kres .klab { color: var(--ink2); font-size: .8rem; }
-.kres .kbig { font: 800 2.1rem/1.1 var(--f-vi); color: var(--brand); font-variant-numeric: tabular-nums; }
-.kres.empty .kbig { color: var(--muted); }
-.kres .ktwd { color: var(--ink2); font-size: .85rem; font-variant-numeric: tabular-nums; }
-.kres .ksum { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 8px; border-top: 1px solid rgba(212, 168, 69, .2); color: var(--ink2); font-size: .85rem; font-variant-numeric: tabular-nums; }
-.kres .ksum b { color: var(--ink); }
-.kppl { display: grid; justify-items: center; gap: 4px; }
-.kppl small { color: var(--ink2); font-size: .75rem; }
-.kppl div { display: flex; align-items: center; gap: 6px; }
-.kppl button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-size: 1.15rem; line-height: 1; }
-.kppl b { min-width: 2ch; text-align: center; font: 800 1.35rem var(--f-vi); color: var(--ink); }
-.ktitle { width: 100%; height: 42px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg); color: var(--ink); font: 600 1rem var(--f-body); padding: 0 12px; }
-.ktitle::placeholder { color: var(--muted); font-weight: 500; }
-.ktitle:focus { outline: none; border-color: var(--brand); }
-.ktape { display: flex; flex-wrap: wrap; gap: 6px; }
-.ktape:empty { display: none; }
-.ktape button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 700 .9rem var(--f-vi); }
-.ktape button i { font-style: normal; color: var(--muted); font-size: .85rem; }
-.kentry { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; min-height: 52px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); }
-.kdone { height: 46px; border-radius: 12px; border: 1px solid rgba(212, 168, 69, .55); background: transparent; color: var(--brand); font: 700 1rem var(--f-body); }
-.klist { display: grid; gap: 0; margin-top: 4px; border-top: 1px solid var(--line-strong); padding-top: 10px; }
-.klh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.kform { display: grid; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--bg); }
+.kform input { width: 100%; min-width: 0; height: 44px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink); font: 600 16px var(--f-body); padding: 0 12px; }
+.kform input::placeholder { color: var(--muted); font-weight: 500; }
+.kform input:focus { outline: none; border-color: var(--brand); }
+.kline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.kmoney { position: relative; }
+.kmoney input { padding-right: 34px; font-family: var(--f-vi); font-weight: 700; }
+.kmoney span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .9rem; pointer-events: none; }
+.kppl { display: flex; align-items: center; gap: 6px; }
+.kppl button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-size: 1.15rem; line-height: 1; }
+.kppl b { min-width: 2ch; text-align: center; font: 800 1.3rem var(--f-vi); color: var(--ink); }
+.kppl small { color: var(--ink2); font-size: .85rem; }
+.kfoot2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.kprev { margin: 0; color: var(--ink2); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.kprev b { color: var(--brand); font: 800 1.05rem var(--f-vi); }
+.kok { height: 44px; padding: 0 22px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); font: 800 1rem var(--f-body); }
+.kcancel { border: 0; background: none; color: var(--muted); font: 600 .85rem var(--f-body); padding: 4px; justify-self: start; }
+.klist { display: grid; }
+.klh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
 .klh b { color: var(--ink); font-size: .95rem; }
 .klh button { border: 0; background: none; color: var(--ink2); font: 600 .82rem var(--f-body); padding: 6px 4px; }
 .kitem { border-bottom: 1px solid var(--line); }
-.kisum { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; border: 0; background: none; color: var(--ink); padding: 10px 2px; }
-.kit { font-weight: 700; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kim { grid-column: 1; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
-.kie { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--ink2); font-size: .85rem; }
+.kitem.editing { opacity: .45; }
+.kisum { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: none; color: var(--ink); padding: 12px 2px; }
+.kit { flex: 1; min-width: 0; font-weight: 700; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kie { color: var(--ink2); font-size: .85rem; white-space: nowrap; }
 .kie b { color: var(--brand); font: 800 1.1rem var(--f-vi); }
-.kidet { padding: 0 2px 10px; color: var(--ink2); font-size: .85rem; }
-.kidet p { margin: 0 0 4px; }
-.kiact { display: flex; gap: 8px; margin-top: 6px; }
-.kiact button { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 600 .82rem var(--f-body); }
+.kchev { color: var(--muted); font-size: .8rem; transition: transform .15s; }
+.kitem.open .kchev { transform: rotate(90deg); }
+.kidet { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding: 0 2px 12px; font-size: .9rem; }
+.kidet dt { color: var(--muted); }
+.kidet dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kidet dd small { color: var(--ink2); }
+.kiact { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
+.kiact button { height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 600 .85rem var(--f-body); }
 .kiact .kidel { margin-left: auto; color: #e07a6a; }
 .kall { margin: 10px 2px 0; color: var(--ink2); font-size: .88rem; }
 .kall b { color: var(--ink); }
-.kentry b { font: 700 1.9rem/1.2 var(--f-vi); color: var(--ink); font-variant-numeric: tabular-nums; }
-.kentry b.ph { color: var(--muted); font-weight: 500; font-size: 1.05rem; }
-.kentry span { color: var(--muted); font-size: .9rem; }
-.kpad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.kpad button { height: 54px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font: 700 1.4rem var(--f-vi); }
-.kpad button:active { background: var(--line); }
-.kpad .kdel { font-size: 1.15rem; color: var(--ink2); }
-.kpad .kadd { grid-column: 4; grid-row: 2 / span 3; height: auto; border: 0; background: var(--accent); color: var(--accent-ink); font: 800 1.15rem var(--f-body); }
-.kpad .k0 { grid-column: 1 / span 2; }
+.kempty { margin: 0; color: var(--muted); font-size: .85rem; padding: 4px 2px; }
 .rates .ghost, .bill .ghost { min-height: 38px; font-size: .85rem; font-weight: 500; }
 .tip b { color: var(--ink); }
 /* 常用語 */
@@ -368,7 +361,7 @@ body.has-tabs .app { height: calc(100% - var(--tabh)); }
 @media (min-width: 520px) { .mini { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .wx { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .wx b { font-family: var(--f-vi); font-size: 1.05rem; }
-.socials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.socials { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .socials a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none; font-size: .9rem; }
 .socials span { font-size: 1.5rem; }
 .wx button { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
@@ -1148,132 +1141,111 @@ if (APP) {
     return (vnd / rateOf(c)).toLocaleString(undefined, { maximumFractionDigits: c === 'TWD' ? 0 : c === 'CNY' ? 1 : 2 });
   }
   const srcOf = c => MINE[c] ? '自填 1:' + MINE[c] : '國際 1:' + INTL[c];
-  // 加總分帳（計算機版＋多攤）：一攤＝名字＋幾筆金額＋人數；按「記好了」收到下面，晚上再一次看；存在手機 bills（done＝記好的）
+  // 加總分帳（表單版）：一筆＝項目＋金額（萬）＋幾人；按確認收到下面折疊。存在手機 splits（舊 bills 第一次自動轉進來）
   let SEQ = Date.now();
   const nid = () => ++SEQ;
-  const blankBill = ppl => ({ id: nid(), title: '', ppl: ppl >= 1 ? ppl : 2, items: [], done: false });
-  let HIST = (function () {
+  let SPL = (function () {
+    try {
+      const a = JSON.parse(store.get('splits') || 'null');
+      if (Array.isArray(a)) return a.filter(x => x && x.v > 0);
+    } catch (e) {}
+    const out = [];
     try {
       const b = JSON.parse(store.get('bills') || 'null');
-      if (Array.isArray(b)) {
-        const ok = b.filter(x => x && Array.isArray(x.items));
-        return ok.map((x, i) => {
-          x.items = x.items.filter(it => it && it.v > 0);
-          x.ppl = x.ppl >= 1 ? x.ppl : (x.items.length && x.items[0].ppl >= 1 ? x.items[0].ppl : 2);
-          x.items.forEach(it => { it.id = it.id || nid(); it.c = it.c || 'VND'; });
-          if (typeof x.done !== 'boolean') x.done = i < ok.length - 1;
-          return x;
-        }).filter(x => x.items.length);
-      }
+      if (Array.isArray(b)) b.forEach(x => {
+        if (!x || !Array.isArray(x.items)) return;
+        const v = x.items.reduce((s, it) => s + (it && it.v > 0 ? (it.c && it.c !== 'VND' ? it.v * rateOf(it.c) / 10000 : it.v) : 0), 0);
+        const p = x.ppl >= 1 ? x.ppl : (x.items.length && x.items[0].ppl >= 1 ? x.items[0].ppl : 2);
+        if (v > 0) out.push({ id: nid(), n: x.title || '', v: Math.round(v * 100) / 100, ppl: p });
+      });
     } catch (e) {}
-    return [];
+    return out;
   })();
-  let BILL = HIST.find(x => !x.done) || blankBill(2);
-  let ENTRY = '', OPENID = '';
-  const itemVnd = it => (it.c === 'VND' ? it.v * 10000 : it.v * rateOf(it.c));
+  let PPL = SPL.length ? SPL[SPL.length - 1].ppl : 2, EDITID = '', OPENID = '';
   const twdText = vnd => (vnd / rateOf('TWD')).toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' 台幣';
-  const billTotal = b => b.items.reduce((a, it) => a + itemVnd(it), 0);
-  const amtText = it => (it.c === 'VND' ? fmtWan(it.v * 10000) : it.v.toLocaleString() + ' ' + CUR.find(x => x[0] === it.c)[1]);
-  const doneList = () => HIST.filter(x => x.done);
-  const titleOf = b => b.title || '第 ' + (doneList().indexOf(b) >= 0 ? doneList().indexOf(b) + 1 : doneList().length + 1) + ' 攤';
-  function saveBill() {
-    if (BILL.items.length && HIST.indexOf(BILL) < 0) HIST.push(BILL);
-    if (!BILL.items.length && !BILL.done && HIST.indexOf(BILL) >= 0) HIST.splice(HIST.indexOf(BILL), 1);
-    HIST = HIST.slice(-40);
-    store.set('bills', JSON.stringify(HIST));
+  const wan = v => fmtWan(v * 10000);
+  const nameOf = (x, i) => x.n || '第 ' + (i + 1) + ' 筆';
+  function saveSpl() { SPL = SPL.slice(-100); store.set('splits', JSON.stringify(SPL)); }
+  function prevHtml() {
+    const v = num(document.getElementById('kamt').value);
+    return v > 0 ? `每人 <b>${wan(v / PPL)}</b> ≈ ${twdText(v * 10000 / PPL)}` : '填好金額和人數，按確認';
   }
-  function resHtml() {
-    const t = billTotal(BILL), each = t / BILL.ppl;
-    return `<div><div class="klab">每人要付</div><div class="kbig">${t ? fmtWan(each) : '—'}</div><div class="ktwd">${t ? '越南盾 ≈ ' + twdText(each) : '按下面的數字開始'}</div></div>
-      <div class="kppl"><small>幾個人分</small><div><button type="button" data-kppl="-1" aria-label="少一人">−</button><b>${BILL.ppl}</b><button type="button" data-kppl="1" aria-label="多一人">＋</button></div></div>
-      ${t ? `<p class="ksum">這攤合計 <b>${fmtWan(t)}</b> 越南盾 ≈ ${twdText(t)}</p>` : ''}`;
-  }
-  function tapeHtml() {
-    return BILL.items.length ? BILL.items.map(it => `<button type="button" data-kdel="${it.id}" aria-label="刪掉 ${amtText(it)}">${amtText(it)}<i>×</i></button>`).join('') : '';
-  }
-  function entryHtml() { return ENTRY ? `<b>${ENTRY}</b><span>萬</span>` : '<b class="ph">金額（萬）</b>'; }
   function listHtml() {
-    const L = doneList();
-    if (!L.length) return '';
-    const all = L.reduce((a, b) => a + billTotal(b), 0);
-    return `<div class="klist"><div class="klh"><b>記好的帳（${L.length} 攤）</b><span><button type="button" id="billCopyAll">📋 複製全部</button><button type="button" id="billClear">清空</button></span></div>
-      ${L.map(b => { const t = billTotal(b), op = String(b.id) === OPENID; return `<div class="kitem ${op ? 'open' : ''}"><button type="button" class="kisum" data-kopen="${b.id}"><span class="kit">${esc(titleOf(b))}</span><span class="kim">${fmtWan(t)} · ${b.ppl} 人</span><span class="kie">每人 <b>${fmtWan(t / b.ppl)}</b></span></button>
-        ${op ? `<div class="kidet"><p>${b.items.length > 1 ? b.items.map(amtText).join(' ＋ ') + '　＝ ' : '合計 '}${fmtWan(t)} 越南盾 ≈ ${twdText(t)}</p><p>${b.ppl} 人平分，每人 ${fmtWan(t / b.ppl)} 越南盾 ≈ ${twdText(t / b.ppl)}</p><div class="kiact"><button type="button" data-kedit="${b.id}">✏️ 拿回上面改</button><button type="button" data-kcopy="${b.id}">📋 複製</button><button type="button" class="kidel" data-kdrop="${b.id}">刪掉</button></div></div>` : ''}</div>`; }).join('')}
-      <p class="kall">全部合計 <b>${fmtWan(all)}</b> 越南盾 ≈ ${twdText(all)}</p></div>`;
+    if (!SPL.length) return '<p class="kempty">記好的會收在這裡，點一筆可以看、改、刪。</p>';
+    const all = SPL.reduce((a, x) => a + x.v, 0);
+    return `<div class="klh"><b>記好的（${SPL.length} 筆）</b><span><button type="button" id="billCopyAll">📋 複製全部</button><button type="button" id="billClear">清空</button></span></div>
+      ${SPL.map((x, i) => { const op = String(x.id) === OPENID; return `<div class="kitem ${op ? 'open' : ''} ${String(x.id) === EDITID ? 'editing' : ''}"><button type="button" class="kisum" data-kopen="${x.id}"><span class="kit">${esc(nameOf(x, i))}</span><span class="kie">每人 <b>${wan(x.v / x.ppl)}</b></span><span class="kchev">▶</span></button>
+        ${op ? `<dl class="kidet"><dt>項目</dt><dd>${esc(nameOf(x, i))}</dd><dt>金額</dt><dd>${wan(x.v)} 越南盾 <small>≈ ${twdText(x.v * 10000)}</small></dd><dt>人數</dt><dd>${x.ppl} 人</dd><dt>每人</dt><dd>${wan(x.v / x.ppl)} 越南盾 <small>≈ ${twdText(x.v * 10000 / x.ppl)}</small></dd><div class="kiact"><button type="button" data-kedit="${x.id}">✏️ 改</button><button type="button" data-kcopy="${x.id}">📋 複製</button><button type="button" class="kidel" data-kdrop="${x.id}">刪掉</button></div></dl>` : ''}</div>`; }).join('')}
+      <p class="kall">全部合計 <b>${wan(all)}</b> 越南盾 ≈ ${twdText(all * 10000)}</p>`;
   }
   function renderBill() {
-    const t = billTotal(BILL);
-    document.getElementById('bills').innerHTML = `<p class="khead">🧾 加總分帳 <small>一攤一攤記，記好收到下面</small></p>
-      <input class="ktitle" id="ktitle" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="這攤叫什麼（選填，例：午餐）" aria-label="這攤的名字" value="${esc(BILL.title || '')}">
-      <div class="kres ${t ? '' : 'empty'}" id="kres">${resHtml()}</div>
-      <div class="ktape" id="ktape">${tapeHtml()}</div>
-      <div class="kentry" id="kentry">${entryHtml()}</div>
-      <div class="kpad">${['7', '8', '9'].map(k => '<button type="button" data-k="' + k + '">' + k + '</button>').join('')}<button type="button" class="kdel" data-k="back" aria-label="刪一個字">⌫</button>${['4', '5', '6', '1', '2', '3'].map(k => '<button type="button" data-k="' + k + '">' + k + '</button>').join('')}<button type="button" class="k0" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" class="kadd" data-k="add">加入</button></div>
-      <button type="button" class="kdone" id="billDone">✓ 這攤記好了，記下一攤</button>
-      <div id="klist">${listHtml()}</div>`;
+    if (document.getElementById('kform')) { refreshForm(); refreshList(); return; }
+    document.getElementById('bills').innerHTML = `<p class="khead">🧾 加總分帳 <small>一筆一筆記，晚上再看</small></p>
+      <form class="kform" id="kform" autocomplete="off">
+        <input id="kname" type="text" maxlength="20" enterkeyhint="next" placeholder="項目（例：午餐，可不填）" aria-label="項目">
+        <div class="kline"><label class="kmoney"><input id="kamt" type="text" inputmode="decimal" enterkeyhint="done" placeholder="金額" aria-label="金額（萬）"><span>萬</span></label>
+          <div class="kppl"><button type="button" data-kppl="-1" aria-label="少一人">−</button><b id="kppln">${PPL}</b><button type="button" data-kppl="1" aria-label="多一人">＋</button><small>人</small></div></div>
+        <div class="kfoot2"><p class="kprev" id="kprev">填好金額和人數，按確認</p><button type="submit" class="kok" id="kok">確認</button></div>
+        <button type="button" class="kcancel" id="kcancel" hidden>取消修改</button>
+      </form>
+      <div class="klist" id="klist">${listHtml()}</div>`;
   }
-  function refreshAll() {
-    const r = document.getElementById('kres'); r.className = 'kres ' + (billTotal(BILL) ? '' : 'empty'); r.innerHTML = resHtml();
-    document.getElementById('ktape').innerHTML = tapeHtml();
-    document.getElementById('kentry').innerHTML = entryHtml();
+  function refreshForm() {
+    document.getElementById('kppln').textContent = PPL;
+    document.getElementById('kprev').innerHTML = prevHtml();
+    document.getElementById('kok').textContent = EDITID ? '更新' : '確認';
+    document.getElementById('kcancel').hidden = !EDITID;
   }
-  function oneText(b) {
-    const t = billTotal(b);
-    return titleOf(b) + '：' + (b.items.length > 1 ? b.items.map(amtText).join('＋') + '＝' : '') + fmtWan(t) + '，' + b.ppl + ' 人分，每人 ' + fmtWan(t / b.ppl);
+  function refreshList() { document.getElementById('klist').innerHTML = listHtml(); }
+  function resetForm() {
+    EDITID = '';
+    document.getElementById('kname').value = '';
+    document.getElementById('kamt').value = '';
+    refreshForm(); refreshList();
   }
+  function oneText(x, i) { return nameOf(x, i) + '：' + wan(x.v) + '，' + x.ppl + ' 人分，每人 ' + wan(x.v / x.ppl); }
   function allText() {
-    const d = new Date(), L = doneList(), all = L.reduce((a, b) => a + billTotal(b), 0);
-    return ['🧾 分帳（' + (d.getMonth() + 1) + '/' + d.getDate() + '）'].concat(L.map(oneText), ['——', '全部合計 ' + fmtWan(all) + ' 越南盾 ≈ ' + twdText(all)]).join('\n');
-  }
-  function addEntry() {
-    const n = parseFloat(ENTRY);
-    if (!(n > 0)) return false;
-    BILL.items.push({ id: nid(), v: n, c: 'VND' }); ENTRY = ''; saveBill(); return true;
+    const d = new Date(), all = SPL.reduce((a, x) => a + x.v, 0);
+    return ['🧾 分帳（' + (d.getMonth() + 1) + '/' + d.getDate() + '）'].concat(SPL.map(oneText), ['——', '全部合計 ' + wan(all) + ' 越南盾 ≈ ' + twdText(all * 10000)]).join('\n');
   }
   const billEl = document.getElementById('bills');
-  billEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ktitle') { e.preventDefault(); e.target.blur(); } });
-  billEl.addEventListener('input', e => { if (e.target.id === 'ktitle') { BILL.title = e.target.value.trim(); saveBill(); } });
+  billEl.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = num(document.getElementById('kamt').value);
+    if (!(v > 0)) { toast('先填金額'); document.getElementById('kamt').focus(); return; }
+    const n = document.getElementById('kname').value.trim().slice(0, 20);
+    const old = SPL.find(x => String(x.id) === EDITID);
+    if (old) { old.n = n; old.v = v; old.ppl = PPL; } else SPL.push({ id: nid(), n: n, v: v, ppl: PPL });
+    saveSpl(); document.activeElement && document.activeElement.blur();
+    toast((n || '這筆') + (old ? ' 改好了' : ' 記好了'));
+    OPENID = ''; resetForm();
+  });
+  billEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'kname') { e.preventDefault(); document.getElementById('kamt').focus(); } });
+  billEl.addEventListener('input', e => { if (e.target.id === 'kamt') document.getElementById('kprev').innerHTML = prevHtml(); });
   billEl.addEventListener('click', e => {
-    const t = e.target, k = t.closest('[data-k]');
-    if (k) {
-      const v = k.dataset.k;
-      if (v === 'back') ENTRY = ENTRY.slice(0, -1);
-      else if (v === 'add') { if (!addEntry()) { toast('先按金額，再按加入'); return; } }
-      else if (v === '.') { if (ENTRY.indexOf('.') < 0) ENTRY = (ENTRY || '0') + '.'; }
-      else if (ENTRY.length < 7) ENTRY = (ENTRY === '0' ? '' : ENTRY) + v;
-      refreshAll(); return;
-    }
+    const t = e.target;
     const p = t.closest('[data-kppl]');
-    if (p) { BILL.ppl = Math.max(1, BILL.ppl + +p.dataset.kppl); saveBill(); refreshAll(); return; }
-    const d = t.closest('[data-kdel]');
-    if (d) { BILL.items = BILL.items.filter(x => String(x.id) !== d.dataset.kdel); saveBill(); refreshAll(); return; }
-    if (t.closest('#billDone')) {
-      addEntry();
-      if (!BILL.items.length) { toast('這攤還沒有金額'); return; }
-      const ti = document.getElementById('ktitle'); BILL.title = ti.value.trim();
-      BILL.done = true; if (HIST.indexOf(BILL) < 0) HIST.push(BILL); saveBill();
-      const name = titleOf(BILL); OPENID = '';
-      BILL = blankBill(BILL.ppl); ENTRY = ''; renderBill(); toast(name + ' 記好了');
-      return;
-    }
+    if (p) { PPL = Math.max(1, Math.min(99, PPL + +p.dataset.kppl)); refreshForm(); return; }
+    if (t.closest('#kcancel')) { resetForm(); return; }
     const o = t.closest('[data-kopen]');
-    if (o) { OPENID = OPENID === o.dataset.kopen ? '' : o.dataset.kopen; document.getElementById('klist').innerHTML = listHtml(); return; }
-    const findB = id => HIST.find(x => String(x.id) === id);
+    if (o) { OPENID = OPENID === o.dataset.kopen ? '' : o.dataset.kopen; refreshList(); return; }
+    const findX = id => SPL.find(x => String(x.id) === id);
     const ed = t.closest('[data-kedit]');
     if (ed) {
-      const b = findB(ed.dataset.kedit); if (!b) return;
-      addEntry();
-      if (BILL.items.length) { BILL.done = true; saveBill(); }
-      b.done = false; BILL = b; ENTRY = ''; OPENID = ''; saveBill(); renderBill();
+      const x = findX(ed.dataset.kedit); if (!x) return;
+      EDITID = String(x.id); PPL = x.ppl;
+      document.getElementById('kname').value = x.n || '';
+      document.getElementById('kamt').value = x.v;
+      refreshForm(); refreshList();
       document.getElementById('bills').scrollIntoView({ block: 'start', behavior: 'smooth' });
       return;
     }
     const cp = t.closest('[data-kcopy]');
-    if (cp) { const b = findB(cp.dataset.kcopy); if (b) copyText(oneText(b), '已複製'); return; }
+    if (cp) { const x = findX(cp.dataset.kcopy); if (x) copyText(oneText(x, SPL.indexOf(x)), '已複製'); return; }
     const dr = t.closest('[data-kdrop]');
-    if (dr) { const b = findB(dr.dataset.kdrop); if (!b || !confirm('刪掉「' + titleOf(b) + '」？')) return; HIST = HIST.filter(x => x !== b); OPENID = ''; saveBill(); document.getElementById('klist').innerHTML = listHtml(); return; }
-    if (t.closest('#billClear')) { if (!confirm('把記好的帳全部清掉？')) return; HIST = HIST.filter(x => !x.done); OPENID = ''; saveBill(); document.getElementById('klist').innerHTML = listHtml(); return; }
+    if (dr) { const x = findX(dr.dataset.kdrop); if (!x || !confirm('刪掉「' + nameOf(x, SPL.indexOf(x)) + '」？')) return; SPL = SPL.filter(y => y !== x); if (EDITID === String(x.id)) EDITID = ''; OPENID = ''; saveSpl(); refreshForm(); refreshList(); return; }
     if (t.closest('#billCopyAll')) { copyText(allText(), '已複製，可以貼到 LINE 群組'); return; }
+    if (t.closest('#billClear')) { if (!confirm('把記好的全部清掉？')) return; SPL = []; OPENID = ''; saveSpl(); resetForm(); return; }
   });
   function renderRate() {
     renderBill();
