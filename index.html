@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612101341">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612101350">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -182,6 +182,7 @@ h1 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 1.6r
 .actions .go svg { width: 19px; height: 19px; }
 .actions .see { border: 1px solid var(--line); color: var(--ink); background: var(--card); }
 .close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.5); color: #fff; font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.backbtn { position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); left: 10px; z-index: 1200; height: 36px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--ink); font: 700 .95rem var(--f-body); box-shadow: var(--shadow); touch-action: manipulation; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabh, 0px) + 24px); translate: -50% 0; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: .85rem; z-index: 900; }
 .toggle { display: none; }
 .brand > div { flex: 1; }
@@ -467,6 +468,7 @@ html.shrink .card { width: 320px; }
     <div id="map" aria-label="美食地圖" data-osm="https://www.openstreetmap.org/copyright" data-nav="https://www.google.com/maps/dir/?api=1&amp;destination=" data-gljs="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" data-glcss="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" data-glleaflet="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js" data-glstyle="https://tiles.openfreemap.org/styles/dark" data-ofm="https://openfreemap.org"></div>
     <article class="card" id="card" hidden></article>
     <div class="toast" id="toast" hidden></div>
+    <button class="backbtn" id="back" type="button" hidden aria-label="回上一頁">‹ 返回</button>
   </main>
   <div class="fabs"><button class="toggle" id="toggle" type="button"></button><button class="nearfab" id="nearfab" type="button" aria-pressed="false">📍 離我最近</button></div>
 </div>
@@ -1081,6 +1083,40 @@ map.on('click', () => { if (!cardEl.hidden) closeCard(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cardEl.hidden) closeCard(); });
 let toastTimer;
 function toast(t) { toastEl.textContent = t; toastEl.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1800); }
+
+// ── ‹ 返回（手機）：記下每次點擊前的畫面（分頁、列表、店家卡片），按返回回到上一個畫面 ──
+const backEl = document.getElementById('back');
+let BACK = [], backing = false;
+function snapNow() {
+  const tb = document.querySelector('#tabbar:not([hidden]) button[aria-current="true"]');
+  return { tab: tb ? tb.dataset.tab : 'map', list: app.classList.contains('show-list'), card: cardEl.hidden ? null : current };
+}
+const sameSnap = (a, b) => a.tab === b.tab && a.list === b.list && a.card === b.card;
+function showBack() { backEl.hidden = !BACK.length || !document.documentElement.classList.contains('m'); }
+document.addEventListener('click', e => {
+  if (backing || e.target.closest('#back')) return;
+  const before = snapNow();
+  setTimeout(() => {
+    if (backing || sameSnap(before, snapNow())) return;
+    const last = BACK[BACK.length - 1];
+    if (!last || !sameSnap(last, before)) BACK.push(before);
+    BACK = BACK.slice(-30); showBack();
+  }, 0);
+}, true);
+backEl.addEventListener('click', () => {
+  let s = BACK.pop();
+  while (s && sameSnap(s, snapNow())) s = BACK.pop();
+  if (!s) { showBack(); return; }
+  backing = true;
+  if (s.card) open(s.card, false);
+  else {
+    if (!cardEl.hidden) closeCard();
+    if (s.tab !== snapNow().tab) goTab(s.tab);
+  }
+  app.classList.toggle('show-list', s.list && !s.card);
+  render(); if (!app.classList.contains('show-list')) map.invalidateSize();
+  backing = false; showBack();
+});
 
 // ── 旅遊必備（推薦連結）：只列有填網址的項目，一個都沒有就不顯示按鈕 ──
 const pickList = ((PICKS && PICKS.items) || []).filter(p => p && p.url && p.id !== 'line');
