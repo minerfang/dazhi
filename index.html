@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://minerfang.github.io/dazhi/">
 <meta property="og:title" content="超級大支旅遊｜胡志明美食地圖">
 <meta property="og:description" content="胡志明 100 多家平價美食地圖、匯率換算、點餐常用語，台灣自由行必備。">
-<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612101353">
+<meta property="og:image" content="https://minerfang.github.io/dazhi/og.jpg?v=202612110423">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -450,6 +450,15 @@ html.shrink .card { width: 320px; }
 .pin span, .dot { color: #141311; }
 .tabbar button { color: var(--ink2); }
 .tabbar button[aria-current="true"] { color: var(--brand); }
+/* 首頁小條（推薦連結.json 的 banner；按 ✕ 就不再出現） */
+.adbar { display: flex; align-items: stretch; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); overflow: hidden; }
+.adbar a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 4px 8px 14px; color: var(--ink); text-decoration: none; }
+.adbar a > span { font-size: 20px; }
+.adbar a div { flex: 1; min-width: 0; }
+.adbar b { display: block; font-size: 15px; line-height: 1.35; }
+.adbar small { display: block; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.adbar i { font-style: normal; font-size: 14px; font-weight: 700; color: var(--brand); white-space: nowrap; }
+.adbar button { flex: none; width: 44px; border: 0; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
 </style>
 
 <div class="app" id="app">
@@ -1125,6 +1134,11 @@ const pickHtml = p => `<a class="pick" href="${esc(p.url)}" target="_blank" rel=
 const pickGroups = [];
 pickList.forEach(p => { const n = p.group || ''; let g = pickGroups.find(x => x.name === n); if (!g) { g = { name: n, list: [] }; pickGroups.push(g); } g.list.push(p); });
 
+// 首頁小條：推薦連結.json 的 banner { item, title, sub, btn }，item 是 items 裡的 id（用它的網址）；按 ✕ 記在手機不再出現
+const BAN = (PICKS && PICKS.banner) || null;
+const banPick = BAN && pickList.find(p => p.id === BAN.item);
+const banHtml = () => banPick && BAN.title && store.get('adOff') !== BAN.item ? `<div class="adbar" id="adbar"><a href="${esc(banPick.url)}" target="_blank" rel="noopener sponsored"><span>${esc(banPick.icon || '')}</span><div><b>${esc(BAN.title)}</b><small>${esc(BAN.sub || '')}</small></div><i>${esc(BAN.btn || '看看')} ›</i></a><button type="button" id="adX" aria-label="關掉，不再顯示">✕</button></div>` : '';
+
 // ── APP：匯率、常用語、找大支（APP設定.json；沒有就只有美食地圖） ──
 const LINKS = document.getElementById('links').dataset;
 function lineUrl(msg) { return LINKS.oa + encodeURIComponent(APP.line) + '/?' + encodeURIComponent(msg); }
@@ -1175,7 +1189,7 @@ if (APP) {
   let from = store.get('rateFrom') || 'VND'; if (!CUR.some(c => c[0] === from)) from = 'VND';
   const rateEl = views.rate;
   const num = v => parseFloat(String(v).replace(/[,，\s]/g, '')) || 0;
-  rateEl.innerHTML = `<div class="wrap">${vhead('超級大支旅遊', '胡志明吃喝玩樂，問大支')}
+  rateEl.innerHTML = `<div class="wrap">${vhead('超級大支旅遊', '胡志明吃喝玩樂，問大支')}${banHtml()}
     <div class="box"><div class="curs" id="curs"></div>
       <label class="amt"><input id="amt" type="text" inputmode="decimal" autocomplete="off" aria-label="金額"><span id="unit"></span></label>
       <div class="quick" id="quick"></div></div>
@@ -1186,6 +1200,8 @@ if (APP) {
       <button type="button" class="ghost" id="rClear">全部改回${intlName}</button></div>
     <div class="box bill" id="bills"></div>
     <p class="tip">越南價格常寫 <b>50K</b>＝<b>5萬</b>＝50,000 越南盾。${esc(R.note || '')}</p></div>`;
+  const adX = document.getElementById('adX');
+  if (adX) adX.addEventListener('click', () => { store.set('adOff', BAN.item); document.getElementById('adbar').remove(); });
   const amtEl = document.getElementById('amt');
   const unitOf = c => c === 'VND' ? '萬 越南盾' : CUR.find(x => x[0] === c)[1];
   function vndOf() { const v = num(amtEl.value); return from === 'VND' ? v * 10000 : v * rateOf(from); }
@@ -1464,6 +1480,8 @@ if (APP) {
     if ((el = t.closest('#wxCopy'))) return ev('微信/複製');
     if ((el = t.closest('.socials a'))) return ev('社群/' + txt(el));
     if ((el = t.closest('.hlink'))) return ev('找大支/' + txt(el.querySelector('b') || el));
+    if (t.closest('.adbar a')) return ev('首頁小條/點');
+    if (t.closest('#adX')) return ev('首頁小條/關掉');
     if ((el = t.closest('.pickbox a'))) return ev('旅遊必備/' + txt(el));
     if ((el = t.closest('.tm a, .tm button'))) return ev('LINE/同事');
     if ((el = t.closest('.actions a'))) return ev('店家/' + txt(el));
