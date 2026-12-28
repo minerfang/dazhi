@@ -1,6 +1,6 @@
-// 超級大支旅遊 離線快取（版本 202612281638，node 產生GitHub版.js 自動更新）
-const V = 'dazhi-202612281638';
-const SHELL = ['./', 'index.html', 'logo.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+// 超級大支旅遊 離線快取（版本 202612281657，node 產生GitHub版.js 自動更新）
+const V = 'dazhi-202612281657';
+const SHELL = ['./', 'index.html', 'logo.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'office1.jpg', 'office2.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'dazhi-data' && k !== 'dazhi-ext').map(k => caches.delete(k)))).then(() => self.clients.claim()));
